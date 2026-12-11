@@ -1,239 +1,1392 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>IMD Performance &amp; Incentive</title>
-<meta name="claude:search" content="Aplikasi dashboard IMD: impor Excel penjualan, klasemen IMD, insentif reguler, kompetisi sell out dinamis, dokumentasi foto dan ekspor laporan. Mirip dashboard analitik korporat dengan sidebar navigasi dan kartu KPI.">
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>IMD Performance &amp; Incentive — Lotte × Assemble 2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SheetJS untuk membaca & mengekspor Excel/CSV -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#f5f8fd;--card:#fff;--tx:#0f1b33;--mu:#64748b;--ln:#e2e8f0;--pri:#0b2a5b;--pri2:#3b82f6;--lt:#e8f1ff;--ok:#16a34a;--bad:#dc2626;--wa:#f59e0b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#111b2e;--tx:#e6edf7;--mu:#94a3b8;--ln:#23314a;--pri:#9cc2ff;--pri2:#60a5fa;--lt:#16253f}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
-body{margin:0;font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
-#app{display:flex;min-height:100vh}
-nav{width:230px;background:#0b2a5b;color:#dbe7ff;padding:18px 10px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
-nav h1{font-size:16px;color:#fff;margin:0 8px 16px}nav h1 small{display:block;color:#8fb2ee;font-weight:400;font-size:11px}
-nav a{display:block;padding:9px 12px;border-radius:8px;cursor:pointer;color:#dbe7ff}nav a:hover{background:#17407f}nav a.on{background:#3b82f6;color:#fff}
-main{flex:1;min-width:0;padding:18px 22px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
-select,input,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:7px 10px}
-button{cursor:pointer;background:var(--pri2);color:#fff;border:0}button.g{background:var(--lt);color:var(--pri);border:1px solid var(--ln)}button.r{background:var(--bad)}
-h2{margin:0 0 12px;font-size:20px;color:var(--pri)}h3{margin:0 0 10px;font-size:14px}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.c{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px}
-.kp .c b{display:block;font-size:20px;color:var(--pri);margin-top:4px}.kp .c span{color:var(--mu);font-size:12px}
-.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
-.bars .br{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
-.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{background:var(--lt);border-radius:6px;height:12px}.bt i{display:block;height:100%;border-radius:6px}
-.tw{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12.5px}
-th,td{padding:7px 9px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{background:var(--lt);color:var(--pri);position:sticky;top:0}
-tr[data-a]{cursor:pointer}tr[data-a]:hover{background:var(--lt)}td.n{text-align:right}
-.bd{padding:2px 9px;border-radius:99px;font-size:11.5px;color:#fff;background:var(--mu)}.bd.ok{background:var(--ok)}.bd.bad{background:var(--bad)}.bd.wa{background:var(--wa)}
-.mu{color:var(--mu)}.ok{color:var(--ok)}.bad{color:var(--bad)}
-#md{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}#md .c{max-width:760px;width:100%;max-height:88vh;overflow:auto}
-#lg{position:fixed;inset:0;background:#0b2a5b;display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}#lg .c{max-width:360px;width:100%;text-align:center}#lg input{width:100%;margin:10px 0}#ts{position:fixed;bottom:16px;right:16px;background:#0b2a5b;color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:10}
-.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.ph .c{padding:10px}
-.ph .t{height:90px;border-radius:8px;background:var(--lt);display:flex;align-items:center;justify-content:center;color:var(--pri);margin-bottom:8px}
-label{display:block;margin:8px 0 3px;color:var(--mu);font-size:12px}textarea{width:100%;font-family:ui-monospace,monospace;font-size:12px}
-@media(max-width:780px){#app{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;overflow-x:auto;gap:4px;padding:10px}nav h1{display:none}nav a{white-space:nowrap}main{padding:12px}}
-</style></head><body><div id="app"><nav id="nv"></nav><main><div class="bar" id="fb"></div><div id="pg"></div></main></div>
-<div id="lg"><div class="c"><h2>IMD Monitor</h2><p class="mu">Akses terbatas. Masukkan ID akses Anda.</p><input id="lu" placeholder="ID pengguna" autocomplete="off"><button data-a="login" style="width:100%">Masuk</button></div></div><div id="md" onclick="if(event.target.id=='md')this.style.display='none'"><div class="c" id="mb"></div></div><div id="ts"></div>
-<script>
-const MN=['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'],MS=MN.slice(5);
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rp=n=>n==null?'-':'Rp'+Math.round(n).toLocaleString('id-ID'),pc=n=>n==null?'-':(n*100).toFixed(1)+'%',nf=n=>(+n||0).toLocaleString('id-ID',{maximumFractionDigits:1});
-const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0),num=v=>{v=typeof v==='number'?v:parseFloat(v);return isFinite(v)?v:0};
-// kelompok grup per kolom produk (indeks kolom Excel H=7): 0=LOTTE 1=GB5 2=GB6 (mengikuti rumus DE/DF/DG Excel)
-const colGrp=[];[[[[7,17],[31,37],[42,48],[52,52]],1],[[[18,30],[49,51]],2],[[[38,41],[55,56]],0]].forEach(([rs,g])=>rs.forEach(([a,b])=>{for(let c=a;c<=b;c++)colGrp[c-7]=g}));
-const GN=['LOTTE','GB5','GB6'],MINORD=[60,60,120,120,120,120,120,120,48,48,120,48,48,180,120,120,120,180,60,200,200,200,120,120,120,120,1,120,120,120,120,144,144,144,144],SKU_OFF=[1,15,26,28,29];
-const DEF_RULES={sellin:{min:.9,full:1,basis:'MIN',A:{min:595000,full:850000},B:{min:385000,full:550000}},
- sku:{A:[[.9,600000],[.8,500000],[.69,400000]],B:[[.9,500000],[.8,400000],[.69,300000]]},display:{target:24,amount:100000},
- klasemen:{sellin:[[.9,4],[.7,3],[.5,2]],sku:[[.7,4],[.5,3],[.3,2]],hijau:7,kuning:5}};
-const DEF_PROG=[{id:1,nama:'Kompetisi Getgit Rp2.000',mulai:'2026-06-01',selesai:'2026-09-30',jenis:'BERTINGKAT',keKarton:6,minQty:100,target:100,metrics:[6],tiers:[[100,150,200000],[151,200,300000],[201,250,400000],[251,null,500000]],prizes:[],scope:[],aktif:true},
- {id:2,nama:'Kompetisi Hexos Cool 1 (semua IMD)',mulai:'2026-09-01',selesai:'2026-10-31',jenis:'RANKING',keKarton:24,minQty:50,target:100,metrics:[5],tiers:[],prizes:[500000,350000,250000,150000,100000],scope:[],aktif:true}];
-let DB={sales:{},prod:[],tgtIMD:{},grade:{},visits:{},vl:[],docs:[],rules:JSON.parse(JSON.stringify(DEF_RULES)),progs:[],so:{},solog:[],v2:true,skuOff:SKU_OFF.slice(),log:[]};
-let F={b:'NOVEMBER',rm:'',rcm:'',cab:'',imd:'',grp:'',prd:''},PG='dash',VER=0,CH={},SO=0,EP=0,OUTNM={},AV={from:'',to:'',dim:'imd'},DF={tgl:'',kat:''},PF='',OS='',IMDI={};
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('imdapp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function ld(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
-const AUTH='c092aa04c555d4023b613b126b9a5c2a03425348ea3668d0c744dcc1a8c0bf5a',MAXMB=50,CK=180000;let ROLE='',SID='',SESS=null,USERS=null,ST='Menunggu…',DBP,SRV=[],PT=null,TRY=0,LOCK=0;
-const stat=t=>{ST=t;const x=$('#st');if(x)x.textContent=t},hs=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('imd-salt-v1:'+s)))].map(x=>x.toString(16).padStart(2,'0')).join(''),
- hsh=s=>{let a=5381;for(let i=0;i<s.length;i++)a=((a<<5)+a+s.charCodeAt(i))|0;return a},dbh=()=>DBP??=Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null);
-async function gz(s){const b=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(t)}
-async function ungz(t){const b=Uint8Array.from(atob(t),c=>c.charCodeAt(0));return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-async function idbPut(){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(DB,'db');t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});return true}catch(e){toast('Penyimpanan lokal gagal: '+(e&&e.message||'tidak tersedia'));return false}}
-async function sv(){VER++;CH={};DB.ts=Date.now();await idbPut();clearTimeout(PT);PT=setTimeout(push,2500)}
-async function push(){if(ROLE!=='admin')return;const d=await dbh();if(!d)return stat('Tersimpan lokal saja (server tidak tersedia)');try{stat('Menyimpan ke server…');const s=JSON.stringify(DB),z=typeof CompressionStream!=='undefined',t=z?await gz(s):s,n=Math.max(1,Math.ceil(t.length/CK)),hh=[];
- for(let i=0;i<n;i++){const c=t.slice(i*CK,(i+1)*CK),k=c.length+':'+hsh(c);hh.push(k);if(SRV[i]!==k)await d.doc('store/c'+i).set({t:c})}
- await d.doc('store/meta').set({n,ts:DB.ts,z,h:hh});SRV=hh;stat('Tersimpan di server ✓ ('+n+' bagian)')}catch(e){stat('Gagal ke server ('+(e&&e.code||e&&e.message)+'); data tetap tersimpan lokal')}}
-async function pull(){const d=await dbh();if(!d)return stat('Tersimpan lokal saja (server tidak tersedia)');
- try{const m=await d.doc('store/meta').get();if(m.exists){const mt=m.data();if((mt.ts||0)>(DB.ts||0)){stat('Memuat dari server…');const ps=await Promise.all(Array.from({length:mt.n},(_,i)=>d.doc('store/c'+i).get())),tx=ps.map(x=>x.data().t).join(''),o=JSON.parse(mt.z?await ungz(tx):tx);DB={...DB,...o,ts:mt.ts};SRV=mt.h||[];await idbPut();VER++;CH={};boot();return stat('Tersinkron dari server ✓')}SRV=mt.h||[]}
-  if(Object.keys(DB.sales).length+Object.keys(DB.so).length+Object.keys(DB.visits).length)await push();else stat('Server siap ✓ (belum ada data)')}catch(e){stat('Sinkron server gagal ('+(e&&e.code||e&&e.message)+'); memakai data lokal')}}
-function toast(t){const x=$('#ts');x.textContent=t;x.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display='none',3500)}
-function modal(h){$('#mb').innerHTML=h+'<p><button class=g data-a=cm>Tutup</button></p>';$('#md').style.display='flex'}
-// ================= IMPORT =================
-const nrm=s=>String(s||'').toUpperCase().replace(/\s+/g,'').replace(/^(RCM|RM)(\d)/,'$1 $2'),mn=s=>{s=String(s||'').trim().toUpperCase();return s==='OCTOBER'?'OKTOBER':s==='DECEMBER'?'DESEMBER':s};
-const iso=d=>{if(d instanceof Date){d=new Date(d.getTime()+43200000);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}return String(d||'').slice(0,10)};
-async function doImport(files){const rep=[];toast('Membaca file… mohon tunggu');await new Promise(r=>setTimeout(r,60));
- for(const f of files){try{const buf=await f.arrayBuffer(),names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;
-  const want=['DATA PENJUALAN','TARGET IMD OKT - DES 2026','KLASEMEN IMD','DASHBOARD IMD','ALL RESPONSE'].filter(n=>names.includes(n));
-  if(!want.length){rep.push(f.name+': tidak ada sheet yang dikenali');continue}
-  const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:want}),J=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null,blankrows:true});
-  if(wb.Sheets['DATA PENJUALAN']){const R=J('DATA PENJUALAN');DB.prod=Array.from({length:35},(_,i)=>({name:String(R[3][7+i]||'').trim(),price:num(R[1][57+i]),min:MINORD[i],grp:GN[colGrp[i]]}));
-   let nw=0,up=0;for(let i=4;i<R.length;i++){const r=R[i];if(!r[3]||!r[4]||!r[6])continue;const b=mn(r[6]),k=r[3]+'|'+r[4]+'|'+b,rup=r.slice(7,57).map(num),g=[0,0,0];rup.forEach((v,j)=>{if(colGrp[j]!=null)g[colGrp[j]]+=v});
-    DB.sales[k]?up++:nw++;DB.sales[k]={imd:String(r[3]).trim(),out:String(r[4]),nm:String(r[5]||''),rm:nrm(r[0]),rcm:nrm(r[1]),cab:String(r[2]||'').trim(),b,rup,g,t:[num(r[113]),num(r[111]),num(r[112])]}}
-   rep.push(`DATA PENJUALAN: ${nw} baris baru, ${up} diperbarui (kunci IMD+outlet+bulan; baris ganda ditimpa)`)}
-  if(wb.Sheets['TARGET IMD OKT - DES 2026']){const R=J('TARGET IMD OKT - DES 2026');let n=0;for(let i=3;i<R.length;i++){const r=R[i];if(!r[3])continue;['OKTOBER','NOVEMBER','DESEMBER'].forEach((b,m)=>DB.tgtIMD[r[3]+'|'+b]=[num(r[4+m*3]),num(r[5+m*3]),num(r[6+m*3])]);n++}rep.push(`TARGET IMD: ${n} IMD`)}
-  const gr=(R,a,b,s)=>{for(let i=s;i<R.length;i++){const m=/GRADE\s*([AB])/i.exec(R[i][b]||'');if(R[i][a]&&m)DB.grade[R[i][a]]=m[1].toUpperCase()}};
-  if(wb.Sheets['DASHBOARD IMD'])gr(J('DASHBOARD IMD'),2,3,6);if(wb.Sheets['KLASEMEN IMD'])gr(J('KLASEMEN IMD'),4,5,14);
-  if(wb.Sheets['ALL RESPONSE']){const R=J('ALL RESPONSE');DB.vl=R[7].slice(12,22).map(x=>String(x||''));let nw=0,up=0;
-   for(let i=8;i<R.length;i++){const r=R[i];if(!r[0]||!r[4])continue;const tgl=iso(r[1]),k=(r[0] instanceof Date?r[0].getTime():r[0])+'|'+r[5];
-    DB.visits[k]?up++:nw++;DB.visits[k]={tgl,b:MN[(+tgl.slice(5,7)||1)-1],imd:String(r[4]).trim(),out:String(r[5]||''),cab:String(r[3]||''),f1:r[6]||'',f2:r[7]||'',fr:num(r[8]),m:r.slice(12,22).map(num)}}
-   rep.push(`ALL RESPONSE: ${nw} laporan baru, ${up} diperbarui`)}
- }catch(e){rep.push(f.name+': gagal dibaca ('+e.message+')')}}
- DB.log=rep;await sv();idx();fillF();render();toast('Import selesai')}
-function idx(){IMDI={};OUTNM={};Object.values(DB.sales).forEach(r=>{IMDI[r.imd]={rm:r.rm,rcm:r.rcm,cab:r.cab};if(r.nm)OUTNM[r.out]=r.nm})}
-// ================= HITUNG =================
-const tier=(l,v)=>{for(const[t,a]of l)if(v>t)return a;return 0},pts=(l,v)=>{if(v==null)return 1;for(const[t,p]of l)if(v>t)return p;return 1};
-function perIMD(b){const ck=b+VER;if(CH[ck])return CH[ck];const m={},nOn=35-DB.skuOff.length,R=DB.rules,vc={},hk={};
- Object.values(DB.visits).forEach(v=>{if(v.b!==b)return;(hk[v.imd]??=new Set).add(v.tgl);if(v.f1&&v.f2)vc[v.imd]=(vc[v.imd]||0)+1});
- for(const r of Object.values(DB.sales)){if(r.b!==b)continue;const o=m[r.imd]??={imd:r.imd,cab:r.cab,rm:r.rm,rcm:r.rcm,real:[0,0,0],tgt:[0,0,0],out:0,sku:0};
-  for(let k=0;k<3;k++){o.real[k]+=r.g[k];o.tgt[k]+=r.t[k]}o.out++;
-  for(let i=0;i<35;i++){if(DB.skuOff.includes(i))continue;const p=DB.prod[i],v=r.rup[i];if(p&&p.price>0?v/p.price/p.min>=1:v>0)o.sku++}}
- const L=Object.values(m);for(const o of L){const t=DB.tgtIMD[o.imd+'|'+b];if(t)o.tgt=t;o.ach=o.real.map((v,i)=>o.tgt[i]>0?v/o.tgt[i]:null);const T=sum(o.tgt);o.sellIn=sum(o.real);o.sellAch=T>0?o.sellIn/T:null;
-  o.skuT=o.out*nOn;o.skuAch=o.skuT?o.sku/o.skuT:null;o.grade=DB.grade[o.imd]||'-';o.hok=hk[o.imd]?hk[o.imd].size:0;
-  o.pS=pts(R.klasemen.sellin,o.sellAch);o.pK=pts(R.klasemen.sku,o.skuAch);o.pt=o.pS+o.pK;o.st=o.pt>=R.klasemen.hijau?'Tinggi':o.pt>=R.klasemen.kuning?'Sedang':'Rendah';
-  const a=o.ach.filter(x=>x!=null),ok=a.length>0&&a.every(x=>x>=R.sellin.min),bs=R.sellin.basis==='LOTTE'&&o.ach[0]!=null?o.ach[0]:Math.min(...a),G=R.sellin[o.grade]||{min:0,full:0};
-  o.ok=ok;o.iS=ok?(bs>=R.sellin.full?G.full:G.min):0;o.iK=ok?tier(R.sku[o.grade]||[],o.skuAch||0):0;o.dc=vc[o.imd]||0;o.dA=o.dc/R.display.target;o.iD=o.dA>=1?R.display.amount:0;o.tot=o.iS+o.iK}
- L.sort((x,y)=>y.pt-x.pt||(y.sellAch??-1)-(x.sellAch??-1));L.forEach((o,i)=>o.rank=i+1);return CH[ck]=L}
-const pass=o=>(!F.rm||o.rm===F.rm)&&(!F.rcm||o.rcm===F.rcm)&&(!F.cab||o.cab===F.cab)&&(!F.imd||o.imd===F.imd),flt=()=>perIMD(F.b).filter(pass);
-const soProds=()=>[...new Set(Object.values(DB.so).map(r=>r.prod))].sort();
-function soCalc(p){const q={},inf={};for(const v of Object.values(DB.so)){if(v.tgl<p.mulai||v.tgl>p.selesai||!p.metrics.includes(v.prod))continue;if(p.scope.length&&!p.scope.includes(v.imd))continue;q[v.imd]=(q[v.imd]||0)+v.qty;inf[v.imd]??=v}
- const L=Object.entries(q).map(([imd,raw])=>{const i=IMDI[imd]||{},f=inf[imd];return{imd,rm:i.rm||nrm(f.rm)||'-',rcm:i.rcm||'-',cab:i.cab||f.cab||'-',qty:raw/(p.keKarton||1)}});
- L.forEach(o=>{o.ok=o.qty>=p.minQty&&o.qty>0;o.pct=p.target?o.qty/p.target:null;o.inc=0});
- const byRM={};L.filter(o=>o.ok).sort((a,b)=>b.qty-a.qty).forEach((o,i)=>{o.rank=i+1;byRM[o.rm]=(byRM[o.rm]||0)+1;o.rankRM=byRM[o.rm]});
- L.forEach(o=>{if(!o.ok)return;if(p.jenis==='RANKING')o.inc=p.prizes[o.rank-1]||0;else{let a=0;p.tiers.forEach(([f,t,n])=>{if(o.qty>=f)a=n});o.inc=a}});
- L.sort((a,b)=>b.qty-a.qty);return L}
-const pdt=v=>{if(v instanceof Date)return iso(v);v=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);if(m)return m[0];m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
-async function doImportSO(f,mode){try{toast('Membaca file… mohon tunggu');await new Promise(r=>setTimeout(r,60));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames.find(s=>/sell\s*out/i.test(s))||wb.SheetNames[0]],R=XLSX.utils.sheet_to_json(ws,{defval:null,raw:true});
- if(!R.length)return toast('File kosong / tanpa baris data');const nk=k=>k.toLowerCase().replace(/[^a-z0-9]/g,''),hd=[...new Set(R.slice(0,30).flatMap(Object.keys))],
- al={tgl:['tanggal','tgl','date'],imd:['kodeimd','imd'],prod:['produk','product','sku','namaproduk','item'],qty:['qty','jumlah','selloutqty','sellout','qtysatuanterkecil','satuanterkecil'],out:['namaoutlet','outlet','kodeoutlet'],rm:['rm'],cab:['cabang']},c={};
- for(const k in al)c[k]=hd.find(h=>al[k].includes(nk(h)));const miss=['tgl','imd','prod','qty'].filter(k=>!c[k]);if(miss.length)return toast('Kolom tidak ditemukan: '+miss.join(', ')+'. Pakai template.');
- if(mode==='ganti')DB.so={};let nw=0,up=0,sk=0;for(const r of R){const tgl=pdt(r[c.tgl]),imd=String(r[c.imd]||'').trim(),prod=String(r[c.prod]||'').trim();if(!tgl||!imd||!prod){sk++;continue}
-  const out=String(r[c.out]||''),k=tgl+'|'+imd+'|'+out+'|'+prod;DB.so[k]?up++:nw++;DB.so[k]={tgl,imd,out,prod,qty:num(r[c.qty]),rm:String(r[c.rm]||''),cab:String(r[c.cab]||'')}}
- DB.solog=[`${f.name}: ${nw} baru, ${up} diperbarui, ${sk} dilewati`];await sv();render();toast('Upload sell out selesai')}catch(e){toast('Gagal membaca file: '+e.message)}}
-async function tplSO(){const d=await claude.use('downloads');if(!d)return toast('Unduhan tidak tersedia');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Tanggal','Kode IMD','Nama Outlet','Produk','Qty (satuan terkecil)','RM','Cabang']]),'SELL OUT');try{await d.save({filename:'template_sell_out.xlsx',data:XLSX.write(wb,{type:'array',bookType:'xlsx'})})}catch(e){toast('Dibatalkan')}}
-function soMonth(){const i=MN.indexOf(F.b),s=new Date(2026,i,1),e=new Date(2026,i+1,0),f=d=>iso(new Date(d.getTime()));return DB.progs.filter(p=>p.aktif&&p.mulai<=f(e)&&p.selesai>=f(s))}
-// ================= UI =================
-const MENU=[['dash','Executive Dashboard'],['avail','Dashboard Ketersediaan'],['klas','Klasemen IMD'],['reg','Insentif Reguler'],['so','Insentif Sell Out'],['doc','Dokumentasi IMD'],['sales','Data Penjualan'],['mst','Master Data'],['set','Setting Skema Insentif'],['io','Import & Export Data'],['acc','Manajemen Akses']],ADM=['mst','set','io','acc'];
-function nav(){$('#nv').innerHTML='<h1>IMD Monitor<small>Lotte × Assemble 2026</small></h1>'+MENU.filter(m=>ROLE==='admin'||!ADM.includes(m[0])).map(([k,l])=>`<a data-a=pg data-v=${k} class="${k===PG?'on':''}">${l}</a>`).join('')+`<a data-a=logout>Keluar (${E(SID)})</a><div id=st style="padding:10px 12px;font-size:11px;color:#8fb2ee">${E(ST)}</div>`}
-const opt=(a,v,all)=>(all!=null?`<option value="">${all}</option>`:'')+a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('');
-function fillF(){const I=Object.entries(IMDI),u=k=>[...new Set(I.map(x=>x[1][k]))].filter(Boolean).sort(),im=I.map(x=>x[0]).sort();
- $('#fb').innerHTML=`<select data-c=b>${opt(MS,F.b)}</select><select><option>2026</option></select><select data-c=rm>${opt(u('rm'),F.rm,'Semua RM')}</select><select data-c=rcm>${opt(u('rcm'),F.rcm,'Semua RCM')}</select><select data-c=cab>${opt(u('cab'),F.cab,'Semua Cabang')}</select><select data-c=imd>${opt(im,F.imd,'Semua IMD')}</select>`}
-function bars(it,fm=pc,mx){mx=mx||Math.max(...it.map(i=>i.v),1e-4);return'<div class=bars>'+it.map(i=>`<div class=br><span class=bl title="${E(i.l)}">${E(i.l)}</span><div class=bt><i style="width:${Math.min(100,Math.max(0,i.v)/mx*100)}%;background:${i.c||'var(--pri2)'}"></i></div><b>${fm(i.v)}</b></div>`).join('')+'</div>'}
-const cl=v=>v==null?'':v>=.9?'var(--ok)':'var(--bad)',bg=s=>`<span class="bd ${s=='Tinggi'||s=='DAPAT'?'ok':s=='Sedang'?'wa':'bad'}">${E(s)}</span>`;
-function tbl(c,rows,at){return`<div class=tw><table><tr>${c.map(x=>`<th>${x[0]}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr ${at?at(r):''}>${c.map(x=>`<td class="${x[2]||''}">${x[1](r,i)}</td>`).join('')}</tr>`).join('')}</table></div>`}
-const empty=()=>`<div class=c><h3>Belum ada data</h3><p class=mu>Buka menu <b>Import &amp; Export Data</b> lalu unggah file Excel (sheet DATA PENJUALAN, TARGET IMD, KLASEMEN IMD, ALL RESPONSE).</p></div>`;
-const rowPass=r=>(!F.rm||r.rm===F.rm)&&(!F.rcm||r.rcm===F.rcm)&&(!F.cab||r.cab===F.cab)&&(!F.imd||r.imd===F.imd);
-const gIx=()=>F.grp?GN.indexOf(F.grp):-1,rv=r=>F.prd!==''?r.rup[+F.prd]:gIx()>=0?r.g[gIx()]:sum(r.g),jt=v=>rp(v/1e6).replace('Rp','')+' jt';
-function agg(k,rows,A){const m={},g=gIx(),x=l=>m[l]??={l,r:0,t:0,s:0,st:0};rows.forEach(r=>x(r[k]).r+=rv(r));A.forEach(o=>{const y=x(o[k]);y.t+=F.prd!==''?0:g>=0?o.tgt[g]:sum(o.tgt);y.s+=o.sku;y.st+=o.skuT});return Object.values(m)}
-function pDash(){if(!Object.keys(DB.sales).length)return empty();const L=flt(),g=gIx(),P=F.prd!=='',A=L.filter(o=>o.sellIn>0||sum(o.tgt)>0),rows=Object.values(DB.sales).filter(r=>r.b===F.b&&rowPass(r)),
- S=sum(rows,rv),T=P?null:sum(A,o=>g>=0?o.tgt[g]:sum(o.tgt)),D=A.filter(o=>o.tot>0),SR=soMonth().flatMap(soCalc).filter(o=>pass(o)&&o.inc>0),
- mr=m=>Object.values(DB.sales).filter(r=>r.b===m&&rowPass(r)),pm=MS.map(m=>({l:m.slice(0,3),v:sum(mr(m),rv)})),tp=MS.map(m=>({l:m.slice(0,3),v:mr(m).filter(r=>rv(r)>0).length})),tpv=rows.filter(r=>rv(r)>0).length,
- k=(l,v)=>`<div class=c><span>${l}</span><b>${v}</b></div>`,bR=agg('rm',rows,A).sort((a,b)=>a.l>b.l?1:-1),bC=agg('cab',rows,A).sort((a,b)=>b.r-a.r).slice(0,15),
- pv={};rows.forEach(r=>pv[r.imd]=(pv[r.imd]||0)+rv(r));const ia=o=>P?pv[o.imd]||0:g>=0?o.ach[g]:o.sellAch,ac=A.filter(o=>ia(o)!=null),top=[...ac].sort((a,b)=>ia(b)-ia(a)).slice(0,10),low=[...ac].sort((a,b)=>ia(a)-ia(b)).slice(0,10),
- gp=GN.map((n,i)=>{const r=sum(A,o=>o.real[i]),t=sum(A,o=>o.tgt[i]);return{l:n,v:t?r/t:0,c:cl(t?r/t:null)}}),rk=o=>({l:o.imd,v:ia(o),c:P?undefined:cl(ia(o))}),
- lbl=P?DB.prod[+F.prd].name:F.grp||'Semua group',pr=DB.prod.map((p,i)=>({p,i})).filter(x=>!F.grp||x.p.grp===F.grp);
- return`<h2>Executive Dashboard — ${F.b}</h2><div class=bar><select data-c=grp>${opt(GN,F.grp,'Semua group (LOTTE, GB5, GB6)')}</select><select data-c=prd><option value="">Semua item produk</option>${pr.map(x=>`<option value=${x.i} ${F.prd===String(x.i)?'selected':''}>${E(x.p.name)}</option>`).join('')}</select><span class=mu>Filter: ${E(lbl)}</span></div>
- <div class=kp>${k('IMD aktif',A.length)}${k('Titik bertransaksi',tpv+' / '+rows.length)}${k('Total Sell In',rp(S))}${k('Pencapaian target Sell In',P?'n/a (target per produk tidak ada)':pc(T?S/T:null))}${k('IMD dapat insentif reguler',D.length)}${k('IMD tidak dapat',A.length-D.length)}${k('Estimasi insentif reguler',rp(sum(A,o=>o.tot)))}${k('IMD dapat Sell Out',SR.length)}${k('Estimasi insentif Sell Out',rp(sum(SR,o=>o.inc)))}</div>
- <div class=gr><div class=c><h3>Penjualan per bulan (${E(lbl)})</h3>${bars(pm,jt)}</div><div class=c><h3>Titik (outlet) bertransaksi per bulan</h3>${bars(tp,v=>v+' titik')}</div>
- <div class=c><h3>Pencapaian LOTTE / GB5 / GB6</h3>${bars(gp,pc,1.2)}</div><div class=c><h3>${P?'Sell In per RM':'Ach Sell In per RM'}</h3>${bars(bR.map(x=>P?{l:x.l,v:x.r}:{l:x.l,v:x.t?x.r/x.t:0,c:cl(x.t?x.r/x.t:null)}),P?jt:pc,P?undefined:1.2)}</div>
- <div class=c><h3>Kelengkapan SKU per RM</h3>${bars(bR.map(x=>({l:x.l,v:x.st?x.s/x.st:0})),pc,1)}</div><div class=c><h3>Sell In per cabang (top 15)</h3>${bars(bC.map(x=>({l:x.l,v:x.r})),jt)}</div>
- <div class=c><h3>Ranking 10 IMD terbaik</h3>${bars(top.map(rk),P?jt:pc,P?undefined:1.5)}</div><div class=c><h3>10 IMD performa terendah</h3>${bars(low.map(rk),P?jt:pc,P?undefined:1.5)}</div></div>`}
-function availData(){const all=Object.values(DB.sales).filter(rowPass),ms=MS.filter(m=>all.some(r=>r.b===m)),a=Math.max(0,ms.indexOf(AV.from)),b0=ms.indexOf(AV.to),b=b0<0?ms.length-1:b0,sel=ms.slice(Math.min(a,b),Math.max(a,b)+1),O={},rows=all.filter(r=>sel.includes(r.b));
- rows.forEach(r=>{const x=O[r.out]??={out:r.out,nm:r.nm,imd:r.imd,cab:r.cab,rm:r.rm,a:{}};if(rv(r)>0)x.a[r.b]=1});return{ms,sel,O:Object.values(O),all:rows}}
-function pAvail(){if(!Object.keys(DB.sales).length)return empty();const{ms,sel,O,all}=availData(),P=F.prd!=='',lbl=P?DB.prod[+F.prd].name:F.grp||'Semua group',pr=DB.prod.map((p,i)=>({p,i})).filter(x=>!F.grp||x.p.grp===F.grp),
- lst=m=>new Set(all.filter(r=>r.b===m).map(r=>r.out)).size,run=new Set(),ser=sel.map(m=>{const A=new Set(all.filter(r=>r.b===m&&rv(r)>0).map(r=>r.out));A.forEach(x=>run.add(x));return{m,act:A.size,lst:lst(m),cum:run.size}}),
- base=O.length,tot=O.filter(x=>Object.keys(x.a).length).length,rut=O.filter(x=>Object.keys(x.a).length===sel.length&&sel.length>0).length,avg=ser.length?sum(ser,s=>s.act)/ser.length:0,k=(l,v)=>`<div class=c><span>${l}</span><b>${v}</b></div>`,
- dm=AV.dim,D={};O.forEach(x=>{const y=D[x[dm]]??={l:x[dm],base:0,act:0,m:sel.map(()=>0)};y.base++;if(Object.keys(x.a).length)y.act++;sel.forEach((m,i)=>{if(x.a[m])y.m[i]++})});
- const prod=pr.map(x=>{const s=new Set(all.filter(r=>r.rup[x.i]>0).map(r=>r.out));return{l:x.p.name,v:base?s.size/base:0,n:s.size}}).sort((a,b)=>b.v-a.v),ob=(a,b)=>`<option value=${a} ${dm===a?'selected':''}>${b}</option>`;
- return`<h2>Dashboard Ketersediaan</h2><p class=mu>Titik = kode outlet yang bertransaksi (nilai penjualan &gt; 0) pada filter group/produk terpilih. Pilih rentang bulan untuk melihat akumulasi outlet unik.</p><div class=bar><select data-c=avf>${opt(ms,sel[0])}</select><span class=mu>s/d</span><select data-c=avt>${opt(ms,sel[sel.length-1])}</select><select data-c=grp>${opt(GN,F.grp,'Semua group (LOTTE, GB5, GB6)')}</select><select data-c=prd><option value="">Semua item produk</option>${pr.map(x=>`<option value=${x.i} ${F.prd===String(x.i)?'selected':''}>${E(x.p.name)}</option>`).join('')}</select><select data-c=avd>${ob('imd','Per IMD')}${ob('cab','Per Cabang')}${ob('rm','Per RM')}</select></div>
- <div class=kp>${k('Outlet terdaftar (rentang)',base)}${k('Outlet bertransaksi (akumulasi unik)',tot)}${k('Ketersediaan akumulasi',pc(base?tot/base:null))}${k('Rata-rata titik aktif / bulan',nf(avg))}${k('Transaksi di semua bulan terpilih',rut)}${k('Tidak pernah transaksi',base-tot)}</div>
- <div class=gr><div class=c><h3>Titik aktif per bulan (${E(lbl)})</h3>${bars(ser.map(s=>({l:s.m.slice(0,3),v:s.act})),v=>v+' titik',Math.max(base,1))}</div><div class=c><h3>Ketersediaan per bulan (aktif ÷ terdaftar bulan itu)</h3>${bars(ser.map(s=>({l:s.m.slice(0,3),v:s.lst?s.act/s.lst:0})),pc,1)}</div><div class=c><h3>Akumulasi outlet unik bertransaksi</h3>${bars(ser.map(s=>({l:s.m.slice(0,3),v:s.cum,c:'var(--ok)'})),v=>v+' titik',Math.max(base,1))}</div>${P?'':`<div class=c style="max-height:340px;overflow:auto"><h3>Ketersediaan per produk (% dari outlet terdaftar)</h3>${bars(prod.map(x=>({l:x.l,v:x.v})),pc,1)}</div>`}</div>
- <div class=c><h3>Rincian ${dm==='imd'?'per IMD':dm==='cab'?'per cabang':'per RM'}</h3>${tbl([[dm==='imd'?'Kode IMD':dm==='cab'?'Cabang':'RM',x=>E(x.l)],['Outlet terdaftar',x=>x.base,'n'],...sel.map((m,i)=>[m.slice(0,3),x=>x.m[i],'n']),['Akumulasi unik',x=>x.act,'n'],['Ketersediaan',x=>`<b style="color:${cl(x.base?x.act/x.base:null)}">${pc(x.base?x.act/x.base:null)}</b>`,'n']],Object.values(D).sort((a,b)=>b.act-a.act))}</div><p class=mu>Warna hijau bila ketersediaan ≥ 90%. Daftar outlet per bulan dapat diunduh di Import &amp; Export Data → Ketersediaan outlet.</p>`}
-function pKlas(){if(!Object.keys(DB.sales).length)return empty();const L=flt();return`<h2>Klasemen IMD — ${F.b}</h2><p class=mu>Klasemen hanya indikator monitoring dan <b>tidak</b> memengaruhi insentif reguler.</p><div class=c>${tbl([['Rank',o=>o.rank],['Kode IMD',o=>E(o.imd)],['Cabang',o=>E(o.cab)],['RM',o=>E(o.rm)],['Ach Sell In',o=>pc(o.sellAch),'n'],['Poin SI',o=>o.pS,'n'],['Ach Kelengkapan',o=>pc(o.skuAch),'n'],['Poin Kelengkapan',o=>o.pK,'n'],['Total Poin',o=>'<b>'+o.pt+'</b>','n'],['Status',o=>bg(o.st)]],L,o=>`data-a=det data-v="${E(o.imd)}"`)}</div>`}
-const detH=o=>`<h2>${E(o.imd)} — ${E(o.cab)}</h2><p class=mu>${E(o.rm)} · Grade ${o.grade} · Rank ${o.rank} · ${o.pt} poin (${o.st})</p>${tbl([['Grup',x=>x],['Target',x=>rp(o.tgt[GN.indexOf(x)]),'n'],['Realisasi',x=>rp(o.real[GN.indexOf(x)]),'n'],['Ach',x=>`<b style="color:${cl(o.ach[GN.indexOf(x)])}">${pc(o.ach[GN.indexOf(x)])}</b>`,'n']],GN)}<p>Kelengkapan SKU: ${o.sku}/${o.skuT} (${pc(o.skuAch)}) · Display: ${o.dc}/${DB.rules.display.target} · Hari lapor: ${o.hok}</p><p>Insentif: Sell In ${rp(o.iS)} + SKU ${rp(o.iK)} = <b>${rp(o.tot)}</b> <span class=mu>(Display ${rp(o.iD)} tidak dihitung)</span></p>`;
-const regRows=L=>L.map(o=>({'Kode IMD':o.imd,Cabang:o.cab,RM:o.rm,Grade:o.grade,'HOK (hari lapor)':o.hok,'Target LOTTE':o.tgt[0],'Realisasi LOTTE':o.real[0],'Ach LOTTE':o.ach[0],'Target GB5':o.tgt[1],'Realisasi GB5':o.real[1],'Ach GB5':o.ach[1],'Target GB6':o.tgt[2],'Realisasi GB6':o.real[2],'Ach GB6':o.ach[2],'Insentif Sell In':o.iS,'Ach Kelengkapan SKU':o.skuAch,'Insentif SKU':o.iK,'Ach Display (info)':o.dA,'Insentif Display (info, tidak dihitung)':o.iD,'Total Insentif (Sell In + SKU)':o.tot,Status:o.tot>0?'DAPAT':'TIDAK DAPAT'}));
-function pReg(){if(!Object.keys(DB.sales).length)return empty();const L=flt(),g=gIx(),gs=g>=0?[g]:[0,1,2],a=i=>[['Target '+GN[i],o=>rp(o.tgt[i]),'n'],['Real '+GN[i],o=>rp(o.real[i]),'n'],['Ach '+GN[i],o=>`<b style="color:${cl(o.ach[i])}">${pc(o.ach[i])}</b>`,'n']];
- return`<h2>Insentif Reguler — ${F.b}</h2><div class=bar><select data-c=grp>${opt(GN,F.grp,'Semua group (LOTTE, GB5, GB6)')}</select></div><div class=kp><div class=c><span>Total insentif (Sell In + SKU)</span><b>${rp(sum(L,o=>o.tot))}</b></div><div class=c><span>IMD dapat insentif</span><b class=ok>${L.filter(o=>o.tot>0).length}</b></div><div class=c><span>IMD tidak dapat</span><b class=bad>${L.filter(o=>!o.tot).length}</b></div></div><div class=c>${tbl([['Kode IMD',o=>`<a data-a=det data-v="${E(o.imd)}" style="cursor:pointer;color:var(--pri2)">${E(o.imd)}</a>`],['Cabang',o=>E(o.cab)],['RM',o=>E(o.rm)],['Grade',o=>o.grade],['HOK',o=>o.hok,'n'],...gs.flatMap(a),['Insentif Sell In',o=>rp(o.iS),'n'],['Ach SKU',o=>pc(o.skuAch),'n'],['Insentif SKU',o=>rp(o.iK),'n'],['Total (Sell In + SKU)',o=>'<b>'+rp(o.tot)+'</b>','n'],['Status',o=>bg(o.tot>0?'DAPAT':'TIDAK DAPAT')],['Ach Display (info)',o=>pc(o.dA),'n'],['Insentif Display (info)',o=>`<span class=mu>${rp(o.iD)}</span>`,'n']],L)}</div><p class=mu>Total dan status hanya menghitung Insentif Sell In dan SKU. Insentif Display ditampilkan sebagai informasi dan tidak masuk total. Syarat: semua grup bertarget ≥ ${pc(DB.rules.sellin.min)} (grup bertarget 0 diabaikan). Filter group hanya menampilkan kolom grup terpilih; syarat insentif tetap dihitung dari semua grup.</p>`}
-const soRows=(p,L)=>soCalc(p).filter(pass).map(o=>({Kompetisi:p.nama,Rank:o.rank||'-','Rank RM':o.rankRM||'-',RM:o.rm,Cabang:o.cab,'Kode IMD':o.imd,Produk:p.metrics.join(' + '),'Total Sell Out (karton)':+o.qty.toFixed(2),Target:p.target,'Pencapaian %':o.pct,Insentif:o.inc,Status:o.inc>0?'Mendapat insentif':o.ok?'Memenuhi minimum':'Belum memenuhi minimum'}));
-function pSO(){const n=Object.keys(DB.so).length,up=`<div class=c><h3>Data Sell Out — upload manual</h3><p class=mu>Kolom: <b>Tanggal, Kode IMD, Nama Outlet, Produk, Qty (satuan terkecil)</b>, serta RM dan Cabang (opsional). Header dikenali otomatis; gunakan template agar aman. <b>Ganti semua</b> mengosongkan data lama lalu mengisi dari file; <b>Tambah / perbarui</b> menimpa baris dengan Tanggal+IMD+Outlet+Produk yang sama (tanpa duplikasi). Data ini terpisah dari data penjualan reguler.</p><div class=bar><input type=file id=fso accept=".xlsx,.xls,.csv"><select id=smo><option value=ganti>Ganti semua data</option><option value=tambah>Tambah / perbarui</option></select><button data-a=impSO>Upload</button><button class=g data-a=tplSO>Download template</button><button class=r data-a=wipeSO>Kosongkan data</button></div><p class=mu>${n} baris sell out tersimpan${DB.solog.map(l=>' · '+E(l)).join('')}</p></div>`;
- if(!DB.progs.length)return`<h2>Insentif Sell Out</h2>${up}<div class=c style="margin-top:12px"><h3>Belum ada program kompetisi</h3><p class=mu>Setelah data di-upload, buat program di menu <b>Setting Skema Insentif</b> (pilih produk, periode, konversi karton, tier/ranking).</p></div>`;
- const p=DB.progs.find(x=>x.id===SO)||DB.progs[0],R=soRows(p);
- return`<h2>Insentif Sell Out</h2>${up}<div class=bar style="margin-top:12px"><select data-c=so>${DB.progs.map(x=>`<option value=${x.id} ${x.id===p.id?'selected':''}>${E(x.nama)}${x.aktif?'':' (nonaktif)'}</option>`).join('')}</select><span class=mu>${p.mulai} s/d ${p.selesai} · ${p.jenis} · ${p.metrics.map(E).join(' + ')}</span></div><div class=kp><div class=c><span>Peserta</span><b>${R.length}</b></div><div class=c><span>Mendapat insentif</span><b>${R.filter(r=>r.Insentif>0).length}</b></div><div class=c><span>Total insentif</span><b>${rp(sum(R,r=>r.Insentif))}</b></div></div><div class=c>${tbl(Object.keys(R[0]||{Info:1}).map(k=>[k,r=>k==='Pencapaian %'?pc(r[k]):k==='Insentif'?rp(r[k]):E(r[k]),k==='Insentif'||k.includes('karton')?'n':'']),R)}</div>`}
-const KAT=['Display Before','Display After','Aktivitas Penjualan','Aktivasi','Branding','Dokumentasi Lainnya'],safeU=u=>/^https:\/\//.test(u)?u:'#',outNm=c=>OUTNM[c]||'';
-function docsAll(){const o=[];Object.values(DB.visits).forEach(v=>{if(v.b!==F.b)return;const i=IMDI[v.imd]||{},cab=i.cab||v.cab;if(!rowPass({imd:v.imd,rm:i.rm,rcm:i.rcm,cab}))return;const b={imd:v.imd,cab,tgl:v.tgl,kat:'Display (Form harian)',out:v.out,nm:outNm(v.out)};if(v.f1)o.push({...b,u:v.f1,ket:'Foto GB5/GB6'});if(v.f2)o.push({...b,u:v.f2,ket:'Foto LOTTE'})});
- DB.docs.forEach(d=>{const i=IMDI[d.imd]||{},cab=d.cab||i.cab||'';if(MN[+d.tgl.slice(5,7)-1]===F.b&&rowPass({imd:d.imd,rm:i.rm,rcm:i.rcm,cab}))o.push({...d,cab,nm:d.nm||outNm(d.out)})});return o.filter(d=>(!DF.tgl||d.tgl===DF.tgl)&&(!DF.kat||d.kat===DF.kat)).sort((a,b)=>b.tgl.localeCompare(a.tgl))}
-function pDoc(){const D=docsAll();return`<h2>Dokumentasi IMD — ${F.b}</h2><div class=c><h3>Tambah link Google Drive</h3><div class=bar><input id=dI placeholder="Kode IMD"><input id=dC placeholder="Cabang"><input id=dO placeholder="Kode pelanggan/outlet"><input id=dM placeholder="Nama outlet"><input id=dT type=date><select id=dK>${opt(KAT,'')}</select><input id=dU placeholder="Link folder / foto Drive (https://…)" style="min-width:240px"><input id=dN placeholder="Keterangan"><button data-a=addDoc>Simpan</button></div><p class=mu>Gambar tidak dapat dimuat langsung di halaman ini; link ditampilkan dan dapat diklik untuk membuka di Google Drive.</p></div>
- <div class=bar style="margin-top:12px"><input type=date data-c=dft value="${DF.tgl}"><select data-c=dfk>${opt(KAT.concat('Display (Form harian)'),DF.kat,'Semua kategori')}</select><span class=mu>${D.length} dokumentasi · filter IMD/Cabang/RM di bar atas</span></div><div class=c>${tbl([['Tanggal',d=>E(d.tgl)],['Kode IMD',d=>E(d.imd)],['Cabang',d=>E(d.cab)],['Kode Pelanggan',d=>E(d.out)],['Nama Outlet',d=>E(d.nm)],['Kategori',d=>E(d.kat)],['Keterangan',d=>E(d.ket||'')],['Link Dokumentasi',d=>`<a href="${E(safeU(d.u))}" target=_blank rel=noopener style="color:var(--pri2)">${E(d.u)}</a>`]],D.slice(0,500))}</div>${D.length>500?'<p class=mu>Menampilkan 500 teratas; persempit filter atau ekspor.</p>':''}`}
-function pSales(){const R=Object.values(DB.sales).filter(r=>r.b===F.b&&rowPass(r)&&(!OS||(r.nm+r.out).toUpperCase().includes(OS.toUpperCase()))&&(PF===''||r.rup[+PF]>0)),
- byI={},bp=DB.prod.map(()=>0),bg3=[0,0,0];R.forEach(r=>{const x=byI[r.imd]??={imd:r.imd,g:[0,0,0]};r.g.forEach((v,i)=>{x.g[i]+=v;bg3[i]+=v});r.rup.slice(0,35).forEach((v,i)=>bp[i]+=v)});
- return`<h2>Data Penjualan — ${F.b}</h2><div class=bar><input placeholder="Cari nama/kode outlet" value="${E(OS)}" data-c=os><select data-c=pf><option value="">Semua produk</option>${DB.prod.map((p,i)=>`<option value=${i} ${PF===String(i)?'selected':''}>${E(p.name)}</option>`).join('')}</select><span class=mu>${R.length} baris</span></div>
- <div class=gr><div class=c><h3>Per group</h3>${tbl([['Group',x=>x],['Sell In',x=>rp(bg3[GN.indexOf(x)]),'n']],GN)}</div><div class=c style="max-height:260px;overflow:auto"><h3>Per IMD</h3>${tbl([['IMD',x=>E(x.imd)],['Total',x=>rp(sum(x.g)),'n']],Object.values(byI))}</div><div class=c style="max-height:260px;overflow:auto"><h3>Per SKU</h3>${tbl([['SKU',x=>E(x.name)],['Sell In',x=>rp(bp[x.i]),'n']],DB.prod.map((p,i)=>({...p,i})))}</div></div>
- <div class=c>${tbl([['Kode IMD',r=>E(r.imd)],['Cabang',r=>E(r.cab)],['Kode Outlet',r=>E(r.out)],['Nama Outlet',r=>E(r.nm)],['LOTTE',r=>rp(r.g[0]),'n'],['GB5',r=>rp(r.g[1]),'n'],['GB6',r=>rp(r.g[2]),'n'],['Total',r=>rp(sum(r.g)),'n'],...(PF!==''?[['Produk terpilih',r=>rp(r.rup[+PF]),'n']]:[])],R.slice(0,300))}</div><p class=mu>Menampilkan maks. 300 baris; ekspor memuat semua.</p>`}
-function pMst(){const I=Object.entries(IMDI).sort();return`<h2>Master Data</h2><div class=gr><div class=c style="max-height:70vh;overflow:auto"><h3>Daftar IMD (${I.length}) — grade dapat diubah</h3>${tbl([['Kode IMD',x=>E(x[0])],['Cabang',x=>E(x[1].cab)],['RM',x=>E(x[1].rm)],['RCM',x=>E(x[1].rcm)],['Grade',x=>`<select data-c=gr data-v="${E(x[0])}">${opt(['A','B'],DB.grade[x[0]]||'','-')}</select>`]],I)}</div>
- <div class=c style="max-height:70vh;overflow:auto"><h3>Produk (35 kolom Excel) — centang = masuk target kelengkapan</h3>${tbl([['Ya',p=>`<input type=checkbox data-c=sk data-v=${p.i} ${DB.skuOff.includes(p.i)?'':'checked'}>`],['SKU',p=>E(p.name)],['Grup',p=>p.grp||'-'],['Harga/pcs*',p=>nf(p.price),'n'],['Min order',p=>p.min,'n']],DB.prod.map((p,i)=>({...p,i})))}<p class=mu>Default 30 SKU: Lez Olez Stroberi, Makarena Korean, TWB Game/Manis/Pizza dikeluarkan (sesuai daftar Juklak). *Harga dibaca dari baris 2 Excel — perlu konfirmasi.</p></div></div>`}
-function pSet(){const p=DB.progs.find(x=>x.id===EP),n=p||{id:0,nama:'',mulai:'',selesai:'',jenis:'BERTINGKAT',keKarton:1,minQty:0,target:0,metrics:[],tiers:[],prizes:[],scope:[],aktif:true};
- return`<h2>Setting Skema Insentif</h2><div class=c><h3>Aturan Reguler &amp; Klasemen (JSON)</h3><textarea id=rj rows=14>${E(JSON.stringify(DB.rules,null,1))}</textarea><p><button data-a=saveR>Simpan aturan</button> <button class=g data-a=resetR>Kembalikan default</button> <span class=mu>basis Sell In: MIN = grup terendah (sesuai simulasi Juklak), LOTTE = mengikuti rumus Excel.</span></p></div>
- <div class=c style="margin-top:12px"><h3>Program Sell Out</h3><div class=bar><select data-c=ep><option value=0>+ Program baru</option>${DB.progs.map(x=>`<option value=${x.id} ${x.id===EP?'selected':''}>${E(x.nama)}</option>`).join('')}</select></div>
- <label>Nama program</label><input id=pn value="${E(n.nama)}" style="width:100%"><div class=bar><div><label>Mulai</label><input id=pm type=date value="${n.mulai}"></div><div><label>Selesai</label><input id=ps type=date value="${n.selesai}"></div><div><label>Jenis</label><select id=pj>${opt(['BERTINGKAT','TETAP','RANKING'],n.jenis)}</select></div><div><label>Konversi ke karton (pembagi)</label><input id=pk type=number value=${n.keKarton}></div><div><label>Minimum (karton)</label><input id=pq type=number value=${n.minQty}></div><div><label>Target (karton)</label><input id=pt type=number value=${n.target}></div></div>
- <label>Produk kompetisi (dari data Sell Out yang di-upload)</label>${soProds().map(l=>`<label style="display:inline-block;margin-right:12px;color:var(--tx)"><input type=checkbox class=pmx value="${E(l)}" ${n.metrics.includes(l)?'checked':''}> ${E(l.slice(0,50))}</label>`).join('')||'<span class=mu>Upload data Sell Out dulu</span>'}
- <label>Tier insentif (satu baris: dari|sampai|nominal; sampai dikosongkan = tak terbatas)</label><textarea id=pr rows=4>${n.tiers.map(t=>t.join('|').replace('null','')).join('\n')}</textarea><label>Hadiah ranking (nominal dipisah koma, juara 1 dst)</label><input id=pz value="${n.prizes.join(',')}" style="width:100%">
- <label>Peserta khusus (kode IMD dipisah koma; kosong = semua IMD)</label><input id=pc value="${E(n.scope.join(','))}" style="width:100%"><label><input type=checkbox id=pa ${n.aktif?'checked':''}> Aktif</label><p><button data-a=saveP>Simpan program</button> ${p?'<button class=r data-a=delP>Hapus</button>':''}</p></div>`}
-function pIO(){const m=F.b,rep=[['Klasemen nasional','kl'],['Klasemen per RM','klrm'],['Insentif reguler','reg'],['Insentif Sell Out','so'],['Detail penjualan','sales'],['Dokumentasi foto','doc'],['Ketersediaan outlet (per bulan)','avail'],['Total biaya insentif','cost']];
- return`<h2>Import &amp; Export Data</h2><div class=c><h3>Import Excel</h3><p class=mu>Unggah file Excel (maks. 50 MB per file; boleh banyak sheet). Sheet dikenali otomatis: DATA PENJUALAN, TARGET IMD OKT - DES 2026, KLASEMEN IMD / DASHBOARD IMD (grade), ALL RESPONSE. Import ulang aman: data ditimpa berdasarkan kunci (IMD+outlet+bulan; timestamp+outlet), bukan digandakan. Untuk update bulanan, unggah file terbaru.</p><input type=file id=fi accept=".xlsx,.xlsm" multiple> <button data-a=imp>Import</button><ul>${DB.log.map(l=>`<li>${E(l)}</li>`).join('')}</ul><p class=mu>Data tersimpan di browser (IndexedDB) dan disinkronkan ke server artifact agar tidak hilang saat refresh. Status: <b>${E(ST)}</b> <button class=g data-a=pushNow>Sinkronkan sekarang</button>. ${Object.keys(DB.sales).length} baris penjualan · ${Object.keys(DB.visits).length} laporan harian.</p><button class=r data-a=wipe>Hapus semua data</button></div>
- <div class=c style="margin-top:12px"><h3>Export (${m}, mengikuti filter)</h3>${rep.map(([l,k])=>`<div class=bar><span style="min-width:190px">${l}</span><button class=g data-a=ex data-v="${k}|csv">CSV</button><button class=g data-a=ex data-v="${k}|xlsx">Excel</button></div>`).join('')}<p class=mu>PDF belum tersedia di versi ini.</p></div>`}
-function repRows(k){const L=flt();if(k==='kl'||k==='klrm'){const R=L.map(o=>({Rank:o.rank,'Kode IMD':o.imd,Cabang:o.cab,RM:o.rm,'Ach Sell In':o.sellAch,'Poin Sell In':o.pS,'Ach Kelengkapan':o.skuAch,'Poin Kelengkapan':o.pK,'Total Poin':o.pt,Status:o.st}));return k==='klrm'?R.sort((a,b)=>a.RM.localeCompare(b.RM)||a.Rank-b.Rank):R}
- if(k==='avail'){const{sel,O}=availData();return O.map(x=>({'Kode IMD':x.imd,Cabang:x.cab,RM:x.rm,'Kode Pelanggan':x.out,'Nama Outlet':x.nm,...Object.fromEntries(sel.map(m=>[m,x.a[m]?1:0])),'Jumlah Bulan Transaksi':Object.keys(x.a).length}))}if(k==='reg')return regRows(L);if(k==='so')return DB.progs.filter(p=>p.aktif).flatMap(p=>soRows(p));
- if(k==='sales')return Object.values(DB.sales).filter(r=>r.b===F.b&&rowPass(r)).map(r=>({RM:r.rm,RCM:r.rcm,Cabang:r.cab,'Kode IMD':r.imd,'Kode Outlet':r.out,'Nama Outlet':r.nm,Bulan:r.b,LOTTE:r.g[0],GB5:r.g[1],GB6:r.g[2],...Object.fromEntries(DB.prod.map((p,i)=>[p.name,r.rup[i]]))}));
- if(k==='doc')return docsAll().map(d=>({'Kode IMD':d.imd,Cabang:d.cab,'Kode Pelanggan':d.out,'Nama Outlet':d.nm,Tanggal:d.tgl,Kategori:d.kat,Keterangan:d.ket,Link:d.u}));
- const m={};L.forEach(o=>{const x=m[o.rm]??={RM:o.rm,'Insentif Sell In':0,'Insentif SKU':0,'Insentif Display':0,'Total Reguler':0};x['Insentif Sell In']+=o.iS;x['Insentif SKU']+=o.iK;x['Insentif Display']+=o.iD;x['Total Reguler']+=o.tot});
- const so=DB.progs.filter(p=>p.aktif).flatMap(p=>soCalc(p)).filter(pass);return Object.values(m).map(x=>({...x,'Insentif Sell Out':sum(so.filter(o=>o.rm===x.RM),o=>o.inc)}))}
-async function exp(k,f){const rows=repRows(k);if(!rows.length)return toast('Tidak ada data untuk diekspor');const d=await claude.use('downloads');if(!d)return toast('Unduhan tidak tersedia di tampilan ini');
- let data;if(f==='csv'){const ks=Object.keys(rows[0]),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};data='\ufeff'+[ks.join(','),...rows.map(r=>ks.map(c=>q(r[c])).join(','))].join('\n')}
- else{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Laporan');data=XLSX.write(wb,{type:'array',bookType:'xlsx'})}
- try{await d.save({filename:`IMD_${k}_${F.b}.${f}`,data});toast('Berkas disimpan')}catch(e){toast('Unduhan dibatalkan')}}
-const PAGES={acc:pAcc,dash:pDash,avail:pAvail,klas:pKlas,reg:pReg,so:pSO,doc:pDoc,sales:pSales,mst:pMst,set:pSet,io:pIO};
-function render(){if(ROLE!=='admin'&&ADM.includes(PG))PG='dash';nav();$('#fb').style.display=['io','set','mst','acc'].includes(PG)?'none':'flex';$('#pg').innerHTML=PAGES[PG]();const bs=document.querySelector('#fb select');if(bs)bs.style.display=PG==='avail'?'none':''}
-const ACT={pg:v=>{PG=v;if(v==='acc')loadUsers();render()},cm:()=>$('#md').style.display='none',det:v=>{const o=perIMD(F.b).find(x=>x.imd===v);if(o)modal(detH(o))},imp:()=>{const f=[...$('#fi').files];if(!f.length)return toast('Pilih file dulu');if(f.some(x=>x.size>MAXMB*1048576))return toast('Ukuran file melebihi batas '+MAXMB+' MB');doImport(f)},
- wipe:async()=>{if(!$('#wc')){$('[data-a=wipe]').insertAdjacentHTML('afterend',' <span id=wc>Yakin? <button class=r data-a=wipe2>Ya, hapus</button></span>')}},wipe2:async()=>{DB={...DB,sales:{},prod:[],tgtIMD:{},grade:{},visits:{},vl:[],docs:[],log:[]};IMDI={};await sv();fillF();render()},
- ex:v=>{const[k,f]=v.split('|');exp(k,f)},logout:async()=>{try{sessionStorage.removeItem('imd-ok')}catch(e){}if(ROLE!=='admin')await wipeLocal();location.reload()},pushNow:()=>push(),login:async()=>{if(Date.now()<LOCK)return toast('Terlalu banyak percobaan, tunggu 30 detik');const u=$('#lu').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!u)return toast('Masukkan ID');let ok=null;
- if(u==='ADMINPETER')ok={r:'admin',id:'ADMIN PETER'};else{const d=await dbh();if(!d)return toast('Server tidak tersedia. Hubungi admin.');try{const s=await d.doc('users/'+u).get(),x=s.exists&&s.data();if(x){if(x.status!=='aktif')return toast('Akun diblokir. Hubungi admin.');ok={r:'user',id:u}}}catch(e){return toast('Gagal memeriksa akun')}}
- if(ok){try{sessionStorage.setItem('imd-ok',JSON.stringify(ok))}catch(e){}SESS=ok;ROLE=ok.r;SID=ok.id;$('#lg').style.display='none';TRY=0;start()}else{TRY++;if(TRY>=5){LOCK=Date.now()+30000;TRY=0}toast('ID tidak terdaftar');$('#lu').value=''}},
- usave:async()=>{const u=$('#uid').value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(u)||u==='ADMIN'||u==='ADMINPETER')return toast('ID 3–30 karakter (A-Z, 0-9, _ -), bukan ADMIN / ADMINPETER');const n=$('#unm').value.trim(),d=await dbh(),ex=(USERS||[]).find(x=>x.id===u);if(!d)return toast('Server tidak tersedia');
-  try{await d.doc('users/'+u).set({nama:n||(ex&&ex.nama)||'',status:ex?ex.status:'aktif',tgl:ex&&ex.tgl||new Date().toISOString().slice(0,10)});await loadUsers();toast(ex?'Pengguna diperbarui':'ID ditambahkan: '+u)}catch(e){toast('Gagal menyimpan: '+(e&&e.code||e&&e.message)+' (hanya pemilik/editor artifact yang bisa mengubah akses)')}},
- ublk:async v=>{const d=await dbh(),x=(USERS||[]).find(y=>y.id===v);if(!d||!x)return;try{await d.doc('users/'+v).update({status:x.status==='aktif'?'blokir':'aktif'});await loadUsers()}catch(e){toast('Gagal: '+(e&&e.code||e&&e.message))}},
- udel:v=>modal(`<p>Hapus akses <b>${E(v)}</b>? Pengguna tidak bisa masuk lagi.</p><button class=r data-a=udel2 data-v="${E(v)}">Ya, hapus</button>`),
- udel2:async v=>{const d=await dbh();if(!d)return;try{await d.doc('users/'+v).delete();ACT.cm();await loadUsers()}catch(e){toast('Gagal: '+(e&&e.code||e&&e.message))}},
-impSO:()=>{const f=$('#fso').files[0];if(!f)return toast('Pilih file sell out dulu');if(f.size>MAXMB*1048576)return toast('Ukuran file melebihi batas '+MAXMB+' MB');doImportSO(f,$('#smo').value)},tplSO,wipeSO:()=>{if(!$('#ws'))$('[data-a=wipeSO]').insertAdjacentHTML('afterend',' <span id=ws>Yakin? <button class=r data-a=wipeSO2>Ya, kosongkan</button></span>')},wipeSO2:async()=>{DB.so={};DB.solog=[];await sv();render()},resetR:async()=>{DB.rules=JSON.parse(JSON.stringify(DEF_RULES));await sv();render()},
- saveR:async()=>{try{const r=JSON.parse($('#rj').value);if(!r.sellin||!r.sku||!r.display||!r.klasemen)throw Error('struktur kurang');DB.rules=r;await sv();toast('Aturan disimpan');render()}catch(e){toast('JSON tidak valid: '+e.message)}},
- saveP:async()=>{const tiers=$('#pr').value.split('\n').filter(x=>x.trim()).map(l=>{const[a,b,c]=l.split('|');return[num(a),b===''||b==null?null:num(b),num(c)]}),p={id:EP||Date.now(),nama:$('#pn').value.trim()||'Program baru',mulai:$('#pm').value,selesai:$('#ps').value,jenis:$('#pj').value,keKarton:num($('#pk').value)||1,minQty:num($('#pq').value),target:num($('#pt').value),metrics:[...document.querySelectorAll('.pmx:checked')].map(x=>x.value),tiers,prizes:$('#pz').value.split(',').map(x=>num(x)).filter(x=>x),scope:$('#pc').value.split(',').map(x=>x.trim()).filter(Boolean),aktif:$('#pa').checked};
-  if(!p.mulai||!p.selesai)return toast('Isi periode program');const i=DB.progs.findIndex(x=>x.id===p.id);i<0?DB.progs.push(p):DB.progs[i]=p;EP=p.id;SO=p.id;await sv();toast('Program disimpan');render()},
- delP:async()=>{DB.progs=DB.progs.filter(x=>x.id!==EP);EP=DB.progs[0]?.id||0;await sv();render()},
- addDoc:async()=>{const u=$('#dU').value.trim(),i=$('#dI').value.trim();if(!/^https:\/\//.test(u)||!i||!$('#dT').value)return toast('Isi kode IMD, tanggal, dan link https');DB.docs.push({imd:i,cab:$('#dC').value.trim(),out:$('#dO').value.trim(),nm:$('#dM').value.trim(),tgl:$('#dT').value,kat:$('#dK').value,u,ket:$('#dN').value.trim()});await sv();render()}};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&ACT[t.dataset.a])ACT[t.dataset.a](t.dataset.v,t)});
-document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;if(!c)return;const v=t.type==='checkbox'?t.checked:t.value;
- if(['b','rm','rcm','cab','imd','grp','prd'].includes(c)){F[c]=v;if(c==='grp')F.prd='';return render()}
- if(c==='so')SO=+v;else if(c==='ep')EP=+v;else if(c==='dft')DF.tgl=v;else if(c==='dfk')DF.kat=v;else if(c==='pf')PF=v;else if(c==='avf')AV.from=v;else if(c==='avt')AV.to=v;else if(c==='avd')AV.dim=v;else if(c==='os')OS=v;
- else if(c==='gr'){v?DB.grade[t.dataset.v]=v:delete DB.grade[t.dataset.v];await sv();return}
- else if(c==='sk'){const i=+t.dataset.v;DB.skuOff=v?DB.skuOff.filter(x=>x!==i):[...DB.skuOff,i];await sv();return}
- render()});
-async function wipeLocal(){try{const d=await idb();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete('db');t.oncomplete=t.onerror=r})}catch(e){}}
-async function verify(){if(ROLE==='admin')return true;const d=await dbh();if(!d)return false;try{const s=await d.doc('users/'+SID).get(),x=s.exists&&s.data();return!!x&&x.status==='aktif'}catch(e){return false}}
-const rcode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';crypto.getRandomValues(new Uint8Array(8)).forEach(b=>s+=a[b%a.length]);return s};
-async function loadUsers(){const d=await dbh();if(!d)return toast('Server tidak tersedia');try{const q=await d.collection('users').get();USERS=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.id.localeCompare(b.id))}catch(e){USERS=[];toast('Gagal memuat pengguna: '+(e&&e.code||e&&e.message))}if(PG==='acc')render()}
-function pAcc(){return`<h2>Manajemen Akses</h2><p class=mu>Daftarkan ID pengguna. Pengguna hanya melihat dashboard (tanpa Import, Master, Setting, Manajemen Akses). Blokir berlaku saat pengguna membuka ulang halaman. Login hanya memakai ID (tanpa kode), jadi jangan sebarkan ID ke orang yang tidak berhak.</p><div class=c><h3>Tambah / perbarui pengguna</h3><div class=bar><input id=uid placeholder="ID (mis. RM1-BUDI)"><input id=unm placeholder="Nama"><button data-a=usave>Simpan</button></div></div><div class=c style="margin-top:12px">${USERS?tbl([['ID',x=>E(x.id)],['Nama',x=>E(x.nama)],['Dibuat',x=>E(x.tgl||'')],['Status',x=>`<span class="bd ${x.status==='aktif'?'ok':'bad'}">${E(x.status)}</span>`],['Aksi',x=>`<button class=g data-a=ublk data-v="${E(x.id)}">${x.status==='aktif'?'Blokir':'Aktifkan'}</button> <button class=r data-a=udel data-v="${E(x.id)}">Hapus</button>`]],USERS):'Memuat…'}${USERS&&!USERS.length?'<p class=mu>Belum ada pengguna.</p>':''}</div>`}
-const kodeBox=(u,k)=>modal(`<h3>Akses siap dikirim</h3><p>ID: <b>${E(u)}</b><br>Kode: <b>${E(k)}</b></p><p class=mu>Salin dan kirim ke pengguna. Kode tidak akan ditampilkan lagi.</p>`);
-function boot(){idx();const bs=Object.values(DB.sales).filter(r=>sum(r.g)>0).map(r=>r.b);F.b=MS.filter(m=>bs.includes(m)).pop()||F.b;fillF();render()}
-async function start(){if(!(await verify())){toast('Akses ditolak atau dicabut');await wipeLocal();try{sessionStorage.removeItem('imd-ok')}catch(e){}return setTimeout(()=>location.reload(),1200)}nav();$('#pg').innerHTML='<div class=c>Memuat…</div>';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- const d=await ld();if(d&&d.sales){DB={...DB,...d};if(!d.v2){DB.progs=[];DB.so={};DB.solog=[];DB.v2=true;await sv()}}boot();pull()}
-(async()=>{let s=null;try{const r=sessionStorage.getItem('imd-ok');s=r==='1'?{r:'admin',id:'ADMIN'}:JSON.parse(r)}catch(e){}if(s&&s.r){SESS=s;ROLE=s.r;SID=s.id;$('#lg').style.display='none';start()}})();
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lu')ACT.login()});
-</script></body></html>
+  :root {
+    --bg: #f5f8fd;
+    --card: #ffffff;
+    --tx: #0f1b33;
+    --mu: #64748b;
+    --ln: #e2e8f0;
+    --pri: #0b2a5b;
+    --pri2: #3b82f6;
+    --lt: #e8f1ff;
+    --ok: #16a34a;
+    --bad: #dc2626;
+    --wa: #f59e0b;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+      --bg: #0b1220;
+      --card: #111b2e;
+      --tx: #e6edf7;
+      --mu: #94a3b8;
+      --ln: #23314a;
+      --pri: #9cc2ff;
+      --pri2: #60a5fa;
+      --lt: #16253f;
+    }
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--tx);
+  }
+  #app { display: flex; min-height: 100vh; }
+
+  /* Sidebar Navigasi */
+  nav {
+    width: 235px;
+    background: #0b2a5b;
+    color: #dbe7ff;
+    padding: 18px 10px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex: none;
+  }
+  nav h1 { font-size: 16px; color: #ffffff; margin: 0 8px 16px; }
+  nav h1 small { display: block; color: #8fb2ee; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  nav a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #dbe7ff;
+    margin-bottom: 2px;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  nav a:hover { background: #17407f; }
+  nav a.on { background: #3b82f6; color: #ffffff; font-weight: 600; }
+
+  /* Area Utama */
+  main { flex: 1; min-width: 0; padding: 18px 22px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+
+  select, input, textarea, button {
+    font: inherit;
+    color: var(--tx);
+    background: var(--card);
+    border: 1px solid var(--ln);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: 2px solid var(--pri2);
+    outline-offset: -1px;
+  }
+  button {
+    cursor: pointer;
+    background: var(--pri2);
+    color: #ffffff;
+    border: 0;
+    font-weight: 500;
+    transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.92; }
+  button.g { background: var(--lt); color: var(--pri); border: 1px solid var(--ln); }
+  button.r { background: var(--bad); color: #ffffff; }
+
+  h2 { margin: 0 0 12px; font-size: 20px; color: var(--pri); }
+  h3 { margin: 0 0 10px; font-size: 14px; color: var(--pri); }
+
+  /* Kartu KPI & Grid */
+  .kp {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .c {
+    background: var(--card);
+    border: 1px solid var(--ln);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .kp .c b { display: block; font-size: 19px; color: var(--pri); margin-top: 4px; }
+  .kp .c span { color: var(--mu); font-size: 12px; }
+
+  .gr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* Grafik Batang Horizontal */
+  .bars .br {
+    display: grid;
+    grid-template-columns: 95px 1fr 75px;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0;
+    font-size: 12px;
+  }
+  .bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bt { background: var(--lt); border-radius: 6px; height: 12px; overflow: hidden; }
+  .bt i { display: block; height: 100%; border-radius: 6px; transition: width 0.25s ease; }
+
+  /* Tabel Responsif */
+  .tw { overflow-x: auto; max-width: 100%; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--ln); text-align: left; white-space: nowrap; }
+  th { background: var(--lt); color: var(--pri); position: sticky; top: 0; z-index: 1; font-weight: 600; }
+  tr[data-a] { cursor: pointer; }
+  tr[data-a]:hover { background: var(--lt); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Badge & Status */
+  .bd {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    color: #ffffff;
+    background: var(--mu);
+    font-weight: 600;
+  }
+  .bd.ok { background: var(--ok); }
+  .bd.bad { background: var(--bad); }
+  .bd.wa { background: var(--wa); }
+  .mu { color: var(--mu); font-size: 12.5px; }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+
+  /* Modal & Toast */
+  #md {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  #md .c { max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; }
+
+  #ts {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #0b2a5b;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    display: none;
+    z-index: 40;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+
+  label { display: block; margin: 8px 0 3px; color: var(--mu); font-size: 12px; }
+  textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  @media (max-width: 780px) {
+    #app { flex-direction: column; }
+    nav {
+      width: 100%;
+      height: auto;
+      position: static;
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      padding: 10px;
+    }
+    nav h1 { display: none; }
+    nav a { white-space: nowrap; margin-bottom: 0; }
+    main { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <nav id="nv"></nav>
+  <main>
+    <div class="bar" id="fb"></div>
+    <div id="pg"></div>
+  </main>
+</div>
+
+<!-- Modal Detail & Konfirmasi -->
+<div id="md" onclick="if(event.target.id==='md')this.style.display='none'">
+  <div class="c" id="mb"></div>
+</div>
+
+<!-- Notifikasi Toast -->
+<div id="ts"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// ============================================================================
+// KONFIGURASI FIREBASE CLOUD (OTOMATIS DARI ENVIRONMENT / URL / ATAU TEMPEL DI SINI)
+// ============================================================================
+const MANUAL_FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const MANUAL_APP_ID = "imd-monitor-2026";
+// ============================================================================
+
+const MN = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+const MS = MN.slice(5);
+const $ = s => document.querySelector(s);
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = n => n == null ? '-' : 'Rp' + Math.round(n).toLocaleString('id-ID');
+const pc = n => n == null ? '-' : (n * 100).toFixed(1) + '%';
+const nf = n => (+n || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
+const num = v => { v = typeof v === 'number' ? v : parseFloat(v); return isFinite(v) ? v : 0; };
+
+// Kelompok grup per kolom produk (indeks kolom Excel H=7): 0=LOTTE, 1=GB5, 2=GB6
+const colGrp = [];
+[
+  [[[7, 17], [31, 37], [42, 48], [52, 52]], 1],
+  [[[18, 30], [49, 51]], 2],
+  [[[38, 41], [55, 56]], 0]
+].forEach(([rs, g]) => rs.forEach(([a, b]) => { for (let c = a; c <= b; c++) colGrp[c - 7] = g; }));
+
+const GN = ['LOTTE', 'GB5', 'GB6'];
+const MINORD = [60,60,120,120,120,120,120,120,48,48,120,48,48,180,120,120,120,180,60,200,200,200,120,120,120,120,1,120,120,120,120,144,144,144,144];
+const SKU_OFF = [1, 15, 26, 28, 29];
+
+const DEF_RULES = {
+  sellin: { min: 0.9, full: 1, basis: 'MIN', A: { min: 595000, full: 850000 }, B: { min: 385000, full: 550000 } },
+  sku: { A: [[0.9, 600000], [0.8, 500000], [0.69, 400000]], B: [[0.9, 500000], [0.8, 400000], [0.69, 300000]] },
+  display: { target: 24, amount: 100000 },
+  klasemen: { sellin: [[0.9, 4], [0.7, 3], [0.5, 2]], sku: [[0.7, 4], [0.5, 3], [0.3, 2]], hijau: 7, kuning: 5 }
+};
+
+let DB = {
+  sales: {}, prod: [], tgtIMD: {}, grade: {}, visits: {}, vl: [], docs: [],
+  rules: JSON.parse(JSON.stringify(DEF_RULES)),
+  progs: [], so: {}, solog: [], v2: true, skuOff: SKU_OFF.slice(), log: [], users: {}, ts: 0
+};
+
+let F = { b: 'NOVEMBER', rm: '', rcm: '', cab: '', imd: '', grp: '', prd: '' };
+let PG = 'dash', VER = 0, CH = {}, SO = 0, EP = 0, OUTNM = {};
+let AV = { from: '', to: '', dim: 'imd' }, DF = { tgl: '', kat: '' }, PF = '', OS = '', IMDI = {};
+
+const MAXMB = 200, CK = 450000;
+let ROLE = 'admin', SID = 'ADMIN-PETER', USERS = null, ST = 'Menghubungkan ke Cloud…';
+let fdb = null, fauth = null, fAppId = MANUAL_APP_ID, cloudInitPromise = null, unsubMeta = null;
+let SRV = [], PT = null, LAST_SYNC_TS = 0, isPulling = false;
+
+const nowTime = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const stat = t => {
+  ST = t;
+  const x = $('#st'); if (x) x.textContent = t;
+  const y = $('#st-io'); if (y) y.textContent = t;
+};
+
+const hsh = s => {
+  let a = 5381;
+  for (let i = 0; i < s.length; i++) a = ((a << 5) + a + s.charCodeAt(i)) | 0;
+  return a;
+};
+
+function toast(t) {
+  const x = $('#ts');
+  x.textContent = t;
+  x.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => x.style.display = 'none', 3600);
+}
+
+function modal(h) {
+  $('#mb').innerHTML = h + '<p style="margin-top:14px"><button class="g" data-a="cm">Tutup</button></p>';
+  $('#md').style.display = 'flex';
+}
+
+function getSavedCloudCfg() {
+  try {
+    const hash = location.hash || '';
+    const m = /cfg=([A-Za-z0-9+/=%_-]+)/.exec(hash);
+    if (m) {
+      const dec = JSON.parse(atob(decodeURIComponent(m[1])));
+      if (dec && dec.apiKey && dec.projectId) {
+        try { localStorage.setItem('imd_cloud_cfg', JSON.stringify(dec)); } catch (e) {}
+        return dec;
+      }
+    }
+  } catch (e) {}
+  try {
+    const raw = localStorage.getItem('imd_cloud_cfg');
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && p.apiKey && p.projectId) return p;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function parseFirebaseInput(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  try {
+    const j = JSON.parse(s);
+    if (j && j.apiKey && j.projectId) return j;
+  } catch (e) {}
+  const pick = k => {
+    const m = new RegExp(k + '\\s*:\\s*["\']([^"\']+)["\']').exec(s);
+    return m ? m[1].trim() : '';
+  };
+  const cfg = {
+    apiKey: pick('apiKey'),
+    authDomain: pick('authDomain'),
+    projectId: pick('projectId'),
+    storageBucket: pick('storageBucket'),
+    messagingSenderId: pick('messagingSenderId'),
+    appId: pick('appId')
+  };
+  return (cfg.apiKey && cfg.projectId) ? cfg : null;
+}
+
+// IndexedDB Lokal (Perlindungan Cache Hingga 200 MB)
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('imdapp', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+
+async function ld() {
+  try {
+    const d = await idb();
+    return await new Promise(r => {
+      const q = d.transaction('kv').objectStore('kv').get('db');
+      q.onsuccess = () => r(q.result);
+      q.onerror = () => r(null);
+    });
+  } catch (e) { return null; }
+}
+
+async function idbPut() {
+  try {
+    const d = await idb();
+    await new Promise((res, rej) => {
+      const t = d.transaction('kv', 'readwrite');
+      t.objectStore('kv').put(DB, 'db');
+      t.oncomplete = res;
+      t.onerror = t.onabort = () => rej(t.error);
+    });
+    return true;
+  } catch (e) {
+    toast('Penyimpanan lokal gagal: ' + (e && e.message || 'kuota penuh'));
+    return false;
+  }
+}
+
+// Kompresi GZIP Stream untuk Chunking Cloud
+async function gz(s) {
+  const b = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  let t = '';
+  for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  return btoa(t);
+}
+
+async function ungz(t) {
+  const b = Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+
+// Firebase Cloud Init (Mendukung Environment Otomatis, URL Hash, maupun Config Terpasang)
+async function initCloud() {
+  if (fdb) return fdb;
+  if (cloudInitPromise) return cloudInitPromise;
+  cloudInitPromise = (async () => {
+    try {
+      let cfg = null;
+      const savedCfg = getSavedCloudCfg();
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        fAppId = typeof __app_id !== 'undefined' && __app_id ? __app_id : MANUAL_APP_ID;
+      } else if (savedCfg) {
+        cfg = savedCfg;
+        fAppId = savedCfg.customAppId || MANUAL_APP_ID;
+      } else if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && !MANUAL_FIREBASE_CONFIG.apiKey.startsWith('TEMPEL_')) {
+        cfg = MANUAL_FIREBASE_CONFIG;
+        fAppId = MANUAL_APP_ID;
+      } else {
+        stat('Mode Lokal (Atur Cloud di Import & Export agar link berbagi tersinkron)');
+        return null;
+      }
+      const app = initializeApp(cfg);
+      fauth = getAuth(app);
+      fdb = getFirestore(app);
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(fauth, __initial_auth_token);
+      } else {
+        await signInAnonymously(fauth);
+      }
+      return fdb;
+    } catch (e) {
+      cloudInitPromise = null;
+      stat('Gagal terhubung ke Cloud: ' + (e && e.message || 'Periksa API Key / Rules'));
+      return null;
+    }
+  })();
+  return cloudInitPromise;
+}
+
+const pDocRef = (colName, docId) => doc(fdb, 'artifacts', fAppId, 'public', 'data', colName, docId);
+const pColRef = (colName) => collection(fdb, 'artifacts', fAppId, 'public', 'data', colName);
+
+async function sv() {
+  VER++;
+  CH = {};
+  DB.ts = Date.now();
+  await idbPut();
+  clearTimeout(PT);
+  PT = setTimeout(() => push(true), 800);
+}
+
+async function push(force = false) {
+  const d = await initCloud();
+  if (!d) return;
+  const hasLocalData = Object.keys(DB.sales).length + Object.keys(DB.so).length + Object.keys(DB.visits).length > 0;
+  try {
+    const metaSnap = await getDoc(pDocRef('store', 'meta'));
+    if (metaSnap.exists()) {
+      const mt = metaSnap.data();
+      if (!force && (mt.ts || 0) > (DB.ts || 0)) return await pull();
+      if (!hasLocalData && (mt.rows || 0) > 0 && !force) return await pull();
+    }
+    stat('Mengunggah ke Cloud (kompresi GZIP)…');
+    const s = JSON.stringify(DB);
+    const z = typeof CompressionStream !== 'undefined';
+    const t = z ? await gz(s) : s;
+    const n = Math.max(1, Math.ceil(t.length / CK));
+    const hh = [];
+    for (let i = 0; i < n; i++) {
+      const c = t.slice(i * CK, (i + 1) * CK);
+      const k = c.length + ':' + hsh(c);
+      hh.push(k);
+      if (SRV[i] !== k) {
+        await setDoc(pDocRef('store', 'c' + i), { t: c });
+      }
+    }
+    const totalRows = Object.keys(DB.sales).length + Object.keys(DB.so).length + Object.keys(DB.visits).length;
+    await setDoc(pDocRef('store', 'meta'), { n, ts: DB.ts, z, h: hh, rows: totalRows });
+    SRV = hh;
+    LAST_SYNC_TS = DB.ts;
+    stat(`Terhubung ke Cloud (Online) ✓ · ${nowTime()}`);
+  } catch (e) {
+    stat('Gagal unggah ke Cloud (' + (e && e.code || e && e.message) + '); data tersimpan lokal');
+  }
+}
+
+async function pull(fromSnapshotMeta = null) {
+  if (isPulling) return;
+  const d = await initCloud();
+  if (!d) return;
+  isPulling = true;
+  try {
+    const mt = fromSnapshotMeta || (await (async () => {
+      const m = await getDoc(pDocRef('store', 'meta'));
+      return m.exists() ? m.data() : null;
+    })());
+
+    if (mt && mt.n > 0) {
+      if ((mt.ts || 0) > (DB.ts || 0)) {
+        stat('Menarik pembaruan dari Cloud…');
+        const ps = await Promise.all(Array.from({ length: mt.n }, (_, i) => getDoc(pDocRef('store', 'c' + i))));
+        const tx = ps.map(x => x.exists() ? x.data().t : '').join('');
+        if (tx) {
+          const parsed = JSON.parse(mt.z ? await ungz(tx) : tx);
+          DB = { ...DB, ...parsed, ts: mt.ts };
+          SRV = mt.h || [];
+          await idbPut();
+          VER++;
+          CH = {};
+          boot();
+          LAST_SYNC_TS = mt.ts;
+          stat(`Terhubung ke Cloud (Online) ✓ · ${nowTime()}`);
+          toast('Data terbaru disinkronkan dari Cloud');
+        }
+      } else {
+        SRV = mt.h || [];
+        LAST_SYNC_TS = mt.ts || DB.ts;
+        stat(`Terhubung ke Cloud (Online) ✓ · ${nowTime()}`);
+      }
+    } else {
+      const hasLocal = Object.keys(DB.sales).length + Object.keys(DB.so).length + Object.keys(DB.visits).length > 0;
+      if (hasLocal) await push(true);
+      else stat(`Terhubung ke Cloud (Online) ✓ · ${nowTime()}`);
+    }
+  } catch (e) {
+    stat('Sinkron Cloud tertunda (' + (e && e.code || e && e.message) + '); memakai cache lokal');
+  } finally {
+    isPulling = false;
+  }
+}
+
+function startRealtimeSync() {
+  if (!fdb || unsubMeta) return;
+  try {
+    unsubMeta = onSnapshot(pDocRef('store', 'meta'), snap => {
+      if (snap.exists()) {
+        const mt = snap.data();
+        if ((mt.ts || 0) > (DB.ts || 0)) pull(mt);
+        else stat(`Terhubung ke Cloud (Online) ✓ · ${nowTime()}`);
+      }
+    });
+  } catch (e) {}
+}
+
+// ================= IMPORT EXCEL =================
+const nrm = s => String(s || '').toUpperCase().replace(/\s+/g, '').replace(/^(RCM|RM)(\d)/, '$1 $2');
+const mn = s => {
+  s = String(s || '').trim().toUpperCase();
+  return s === 'OCTOBER' ? 'OKTOBER' : s === 'DECEMBER' ? 'DESEMBER' : s;
+};
+const iso = d => {
+  if (d instanceof Date) {
+    d = new Date(d.getTime() + 43200000);
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  return String(d || '').slice(0, 10);
+};
+
+async function doImport(files) {
+  const rep = [];
+  toast('Membaca file… mohon tunggu');
+  await new Promise(r => setTimeout(r, 60));
+  for (const f of files) {
+    try {
+      const buf = await f.arrayBuffer();
+      const names = XLSX.read(buf, { type: 'array', bookSheets: true }).SheetNames;
+      const want = ['DATA PENJUALAN', 'TARGET IMD OKT - DES 2026', 'KLASEMEN IMD', 'DASHBOARD IMD', 'ALL RESPONSE'].filter(n => names.includes(n));
+      if (!want.length) { rep.push(f.name + ': tidak ada sheet yang dikenali'); continue; }
+      const wb = XLSX.read(buf, { type: 'array', cellDates: true, sheets: want });
+      const J = n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, blankrows: true });
+
+      if (wb.Sheets['DATA PENJUALAN']) {
+        const R = J('DATA PENJUALAN');
+        DB.prod = Array.from({ length: 35 }, (_, i) => ({
+          name: String(R[3][7 + i] || '').trim(),
+          price: num(R[1][57 + i]),
+          min: MINORD[i],
+          grp: GN[colGrp[i]]
+        }));
+        let nw = 0, up = 0;
+        for (let i = 4; i < R.length; i++) {
+          const r = R[i];
+          if (!r[3] || !r[4] || !r[6]) continue;
+          const b = mn(r[6]), imdCode = String(r[3]).trim().toUpperCase(), k = imdCode + '|' + r[4] + '|' + b;
+          const rup = r.slice(7, 57).map(num), g = [0, 0, 0];
+          rup.forEach((v, j) => { if (colGrp[j] != null) g[colGrp[j]] += v; });
+          DB.sales[k] ? up++ : nw++;
+          DB.sales[k] = {
+            imd: imdCode, out: String(r[4]), nm: String(r[5] || ''),
+            rm: nrm(r[0]), rcm: nrm(r[1]), cab: String(r[2] || '').trim(),
+            b, rup, g, t: [num(r[113]), num(r[111]), num(r[112])]
+          };
+        }
+        rep.push(`DATA PENJUALAN: ${nw} baris baru, ${up} diperbarui`);
+      }
+
+      if (wb.Sheets['TARGET IMD OKT - DES 2026']) {
+        const R = J('TARGET IMD OKT - DES 2026');
+        let n = 0;
+        for (let i = 3; i < R.length; i++) {
+          const r = R[i];
+          if (!r[3]) continue;
+          const imdCode = String(r[3]).trim().toUpperCase();
+          ['OKTOBER', 'NOVEMBER', 'DESEMBER'].forEach((b, m) => {
+            DB.tgtIMD[imdCode + '|' + b] = [num(r[4 + m * 3]), num(r[5 + m * 3]), num(r[6 + m * 3])];
+          });
+          n++;
+        }
+        rep.push(`TARGET IMD: ${n} IMD`);
+      }
+
+      const gr = (R, a, b, s) => {
+        for (let i = s; i < R.length; i++) {
+          const code = String(R[i][a] || '').trim().toUpperCase();
+          const m = /(?:GRADE\s*)?([AB])\b/i.exec(String(R[i][b] || '').trim());
+          if (code && m) DB.grade[code] = m[1].toUpperCase();
+        }
+      };
+      if (wb.Sheets['DASHBOARD IMD']) gr(J('DASHBOARD IMD'), 2, 3, 4);
+      if (wb.Sheets['KLASEMEN IMD']) gr(J('KLASEMEN IMD'), 4, 5, 4);
+
+      if (wb.Sheets['ALL RESPONSE']) {
+        const R = J('ALL RESPONSE');
+        DB.vl = R[7].slice(12, 22).map(x => String(x || ''));
+        let nw = 0, up = 0;
+        for (let i = 8; i < R.length; i++) {
+          const r = R[i];
+          if (!r[0] || !r[4]) continue;
+          const tgl = iso(r[1]), imdCode = String(r[4]).trim().toUpperCase();
+          const k = (r[0] instanceof Date ? r[0].getTime() : r[0]) + '|' + r[5];
+          DB.visits[k] ? up++ : nw++;
+          DB.visits[k] = {
+            tgl, b: MN[(+tgl.slice(5, 7) || 1) - 1], imd: imdCode,
+            out: String(r[5] || ''), cab: String(r[3] || ''),
+            f1: r[6] || '', f2: r[7] || '', fr: num(r[8]), m: r.slice(12, 22).map(num)
+          };
+        }
+        rep.push(`ALL RESPONSE: ${nw} laporan baru, ${up} diperbarui`);
+      }
+    } catch (e) { rep.push(f.name + ': gagal dibaca (' + e.message + ')'); }
+  }
+  DB.log = rep;
+  await sv();
+  idx();
+  fillF();
+  render();
+  toast('Import selesai & disinkronkan ke Cloud');
+}
+
+function idx() {
+  IMDI = {};
+  OUTNM = {};
+  Object.values(DB.sales).forEach(r => {
+    IMDI[r.imd] = { rm: r.rm, rcm: r.rcm, cab: r.cab };
+    if (r.nm) OUTNM[r.out] = r.nm;
+  });
+}
+
+// ================= PERHITUNGAN INSENTIF & KLASEMEN =================
+const tier = (l, v) => { for (const [t, a] of l) if (v + 1e-6 >= t) return a; return 0; };
+const pts = (l, v) => { if (v == null) return 1; for (const [t, p] of l) if (v + 1e-6 >= t) return p; return 1; };
+
+function perIMD(b) {
+  const ck = b + VER;
+  if (CH[ck]) return CH[ck];
+  const m = {}, nOn = 35 - DB.skuOff.length, R = DB.rules, vc = {}, hk = {};
+  Object.values(DB.visits).forEach(v => {
+    if (v.b !== b) return;
+    const imdKey = String(v.imd || '').trim().toUpperCase();
+    (hk[imdKey] ??= new Set).add(v.tgl);
+    if (v.f1 && v.f2) vc[imdKey] = (vc[imdKey] || 0) + 1;
+  });
+  for (const r of Object.values(DB.sales)) {
+    if (r.b !== b) continue;
+    const imdKey = String(r.imd || '').trim().toUpperCase();
+    const o = m[imdKey] ??= { imd: imdKey, cab: r.cab, rm: r.rm, rcm: r.rcm, real: [0, 0, 0], tgt: [0, 0, 0], out: 0, sku: 0 };
+    for (let k = 0; k < 3; k++) { o.real[k] += r.g[k]; o.tgt[k] += r.t[k]; }
+    o.out++;
+    for (let i = 0; i < 35; i++) {
+      if (DB.skuOff.includes(i)) continue;
+      const p = DB.prod[i], v = r.rup[i];
+      if (p && p.price > 0 ? v / p.price / p.min >= 0.999 : v > 0) o.sku++;
+    }
+  }
+  const L = Object.values(m);
+  for (const o of L) {
+    const t = DB.tgtIMD[o.imd + '|' + b];
+    if (t) o.tgt = t;
+    o.ach = o.real.map((v, i) => o.tgt[i] > 0 ? v / o.tgt[i] : null);
+    const T = sum(o.tgt);
+    o.sellIn = sum(o.real);
+    o.sellAch = T > 0 ? o.sellIn / T : null;
+    o.skuT = o.out * nOn;
+    o.skuAch = o.skuT ? o.sku / o.skuT : null;
+    const rawGrade = DB.grade[o.imd] || DB.grade[o.imd.toUpperCase()] || '';
+    o.grade = rawGrade || 'B*';
+    const effGrade = rawGrade === 'A' ? 'A' : 'B';
+    o.hok = hk[o.imd] ? hk[o.imd].size : 0;
+    o.pS = pts(R.klasemen.sellin, o.sellAch);
+    o.pK = pts(R.klasemen.sku, o.skuAch);
+    o.pt = o.pS + o.pK;
+    o.st = o.pt >= R.klasemen.hijau ? 'Tinggi' : o.pt >= R.klasemen.kuning ? 'Sedang' : 'Rendah';
+
+    const a = o.ach.filter(x => x != null);
+    const ok = a.length > 0 && a.every(x => x + 1e-6 >= R.sellin.min);
+    const bs = R.sellin.basis === 'LOTTE' && o.ach[0] != null ? o.ach[0] : (a.length ? Math.min(...a) : 0);
+    const G = R.sellin[effGrade] || { min: 0, full: 0 };
+    o.ok = ok;
+    o.iS = ok ? (bs + 1e-6 >= R.sellin.full ? G.full : G.min) : 0;
+    o.iK = ok ? tier(R.sku[effGrade] || [], o.skuAch || 0) : 0;
+    o.dc = vc[o.imd] || 0;
+    o.dA = R.display.target ? o.dc / R.display.target : 0;
+    o.iD = o.dA + 1e-6 >= 1 ? R.display.amount : 0;
+    o.tot = o.iS + o.iK;
+  }
+  L.sort((x, y) => y.pt - x.pt || (y.sellAch ?? -1) - (x.sellAch ?? -1));
+  L.forEach((o, i) => o.rank = i + 1);
+  return CH[ck] = L;
+}
+
+const pass = o => (!F.rm || o.rm === F.rm) && (!F.rcm || o.rcm === F.rcm) && (!F.cab || o.cab === F.cab) && (!F.imd || o.imd === F.imd);
+const flt = () => perIMD(F.b).filter(pass);
+const soProds = () => [...new Set(Object.values(DB.so).map(r => r.prod))].sort();
+
+function soCalc(p) {
+  const q = {}, inf = {};
+  for (const v of Object.values(DB.so)) {
+    if (v.tgl < p.mulai || v.tgl > p.selesai || !p.metrics.includes(v.prod)) continue;
+    if (p.scope.length && !p.scope.includes(v.imd)) continue;
+    q[v.imd] = (q[v.imd] || 0) + v.qty;
+    inf[v.imd] ??= v;
+  }
+  const L = Object.entries(q).map(([imd, raw]) => {
+    const i = IMDI[imd] || {}, f = inf[imd];
+    return { imd, rm: i.rm || nrm(f.rm) || '-', rcm: i.rcm || '-', cab: i.cab || f.cab || '-', qty: raw / (p.keKarton || 1) };
+  });
+  L.forEach(o => { o.ok = o.qty >= p.minQty && o.qty > 0; o.pct = p.target ? o.qty / p.target : null; o.inc = 0; });
+  const byRM = {};
+  L.filter(o => o.ok).sort((a, b) => b.qty - a.qty).forEach((o, i) => {
+    o.rank = i + 1;
+    byRM[o.rm] = (byRM[o.rm] || 0) + 1;
+    o.rankRM = byRM[o.rm];
+  });
+  L.forEach(o => {
+    if (!o.ok) return;
+    if (p.jenis === 'RANKING') o.inc = p.prizes[o.rank - 1] || 0;
+    else { let a = 0; p.tiers.forEach(([f, t, n]) => { if (o.qty >= f) a = n; }); o.inc = a; }
+  });
+  L.sort((a, b) => b.qty - a.qty);
+  return L;
+}
+
+const pdt = v => {
+  if (v instanceof Date) return iso(v);
+  v = String(v || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  if (m) return m[0];
+  m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v);
+  return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '';
+};
+
+async function doImportSO(f, mode) {
+  try {
+    toast('Membaca file… mohon tunggu');
+    await new Promise(r => setTimeout(r, 60));
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames.find(s => /sell\s*out/i.test(s)) || wb.SheetNames[0]];
+    const R = XLSX.utils.sheet_to_json(ws, { defval: null, raw: true });
+    if (!R.length) return toast('File kosong / tanpa baris data');
+    const nk = k => k.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const hd = [...new Set(R.slice(0, 30).flatMap(Object.keys))];
+    const al = {
+      tgl: ['tanggal', 'tgl', 'date'],
+      imd: ['kodeimd', 'imd'],
+      prod: ['produk', 'product', 'sku', 'namaproduk', 'item'],
+      qty: ['qty', 'jumlah', 'selloutqty', 'sellout', 'qtysatuanterkecil', 'satuanterkecil'],
+      out: ['namaoutlet', 'outlet', 'kodeoutlet'],
+      rm: ['rm'],
+      cab: ['cabang']
+    };
+    const c = {};
+    for (const k in al) c[k] = hd.find(h => al[k].includes(nk(h)));
+    const miss = ['tgl', 'imd', 'prod', 'qty'].filter(k => !c[k]);
+    if (miss.length) return toast('Kolom tidak ditemukan: ' + miss.join(', ') + '. Pakai template.');
+    if (mode === 'ganti') DB.so = {};
+    let nw = 0, up = 0, sk = 0;
+    for (const r of R) {
+      const tgl = pdt(r[c.tgl]), imd = String(r[c.imd] || '').trim().toUpperCase(), prod = String(r[c.prod] || '').trim();
+      if (!tgl || !imd || !prod) { sk++; continue; }
+      const out = String(r[c.out] || ''), k = tgl + '|' + imd + '|' + out + '|' + prod;
+      DB.so[k] ? up++ : nw++;
+      DB.so[k] = { tgl, imd, out, prod, qty: num(r[c.qty]), rm: String(r[c.rm] || ''), cab: String(r[c.cab] || '') };
+    }
+    DB.solog = [`${f.name}: ${nw} baru, ${up} diperbarui, ${sk} dilewati`];
+    await sv();
+    render();
+    toast('Upload sell out selesai & disinkronkan ke Cloud');
+  } catch (e) { toast('Gagal membaca file: ' + e.message); }
+}
+
+function downloadBlob(filename, data, mime) {
+  const blob = new Blob([data], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function tplSO() {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    wb,
+    XLSX.utils.aoa_to_sheet([['Tanggal', 'Kode IMD', 'Nama Outlet', 'Produk', 'Qty (satuan terkecil)', 'RM', 'Cabang']]),
+    'SELL OUT'
+  );
+  const arr = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+  downloadBlob('template_sell_out.xlsx', arr, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  toast('Template sell out diunduh');
+}
+
+function soMonth() {
+  const i = MN.indexOf(F.b), s = new Date(2026, i, 1), e = new Date(2026, i + 1, 0), f = d => iso(new Date(d.getTime()));
+  return DB.progs.filter(p => p.aktif && p.mulai <= f(e) && p.selesai >= f(s));
+}
+
+// ================= ANTARMUKA PENGGUNA (UI) =================
+const MENU = [
+  ['dash', 'Executive Dashboard'],
+  ['avail', 'Dashboard Ketersediaan'],
+  ['klas', 'Klasemen IMD'],
+  ['reg', 'Insentif Reguler'],
+  ['so', 'Insentif Sell Out'],
+  ['doc', 'Dokumentasi IMD'],
+  ['sales', 'Data Penjualan'],
+  ['mst', 'Master Data'],
+  ['set', 'Setting Skema Insentif'],
+  ['io', 'Import & Export Data']
+];
+
+function nav() {
+  $('#nv').innerHTML =
+    '<h1>IMD Monitor<small>Lotte × Assemble 2026</small></h1>' +
+    MENU.map(([k, l]) => `<a data-a="pg" data-v="${k}" class="${k === PG ? 'on' : ''}">${l}</a>`).join('') +
+    `<div id="st" style="padding:12px 12px 6px;font-size:11px;color:#8fb2ee;line-height:1.35">${E(ST)}</div>`;
+}
+
+const opt = (a, v, all) => (all != null ? `<option value="">${all}</option>` : '') + a.map(x => `<option ${x === v ? 'selected' : ''}>${E(x)}</option>`).join('');
+
+function fillF() {
+  const I = Object.entries(IMDI);
+  const u = k => [...new Set(I.map(x => x[1][k]))].filter(Boolean).sort();
+  const im = I.map(x => x[0]).sort();
+  $('#fb').innerHTML = `
+    <select data-c="b">${opt(MS, F.b)}</select>
+    <select><option>2026</option></select>
+    <select data-c="rm">${opt(u('rm'), F.rm, 'Semua RM')}</select>
+    <select data-c="rcm">${opt(u('rcm'), F.rcm, 'Semua RCM')}</select>
+    <select data-c="cab">${opt(u('cab'), F.cab, 'Semua Cabang')}</select>
+    <select data-c="imd">${opt(im, F.imd, 'Semua IMD')}</select>`;
+}
+
+function bars(it, fm = pc, mx) {
+  mx = mx || Math.max(...it.map(i => i.v), 1e-4);
+  return '<div class="bars">' + it.map(i =>
+    `<div class="br"><span class="bl" title="${E(i.l)}">${E(i.l)}</span><div class="bt"><i style="width:${Math.min(100, Math.max(0, i.v) / mx * 100)}%;background:${i.c || 'var(--pri2)'}"></i></div><b>${fm(i.v)}</b></div>`
+  ).join('') + '</div>';
+}
+
+const cl = v => v == null ? '' : v >= 0.9 ? 'var(--ok)' : 'var(--bad)';
+const bg = s => `<span class="bd ${s == 'Tinggi' || s == 'DAPAT' ? 'ok' : s == 'Sedang' ? 'wa' : 'bad'}">${E(s)}</span>`;
+
+function tbl(c, rows, at) {
+  return `<div class="tw"><table><tr>${c.map(x => `<th>${x[0]}</th>`).join('')}</tr>${
+    rows.map((r, i) => `<tr ${at ? at(r) : ''}>${c.map(x => `<td class="${x[2] || ''}">${x[1](r, i)}</td>`).join('')}</tr>`).join('')
+  }</table></div>`;
+}
+
+const empty = () => `<div class="c"><h3>Belum ada data</h3><p class="mu">Buka menu <b>Import &amp; Export Data</b> untuk menghubungkan Cloud atau mengunggah file Excel (sheet DATA PENJUALAN, TARGET IMD, KLASEMEN IMD, ALL RESPONSE).</p></div>`;
+const rowPass = r => (!F.rm || r.rm === F.rm) && (!F.rcm || r.rcm === F.rcm) && (!F.cab || r.cab === F.cab) && (!F.imd || r.imd === F.imd);
+const gIx = () => F.grp ? GN.indexOf(F.grp) : -1;
+const rv = r => F.prd !== '' ? r.rup[+F.prd] : gIx() >= 0 ? r.g[gIx()] : sum(r.g);
+const jt = v => rp(v / 1e6).replace('Rp', '') + ' jt';
+
+function agg(k, rows, A) {
+  const m = {}, g = gIx(), x = l => m[l] ??= { l, r: 0, t: 0, s: 0, st: 0 };
+  rows.forEach(r => x(r[k]).r += rv(r));
+  A.forEach(o => {
+    const y = x(o[k]);
+    y.t += F.prd !== '' ? 0 : g >= 0 ? o.tgt[g] : sum(o.tgt);
+    y.s += o.sku;
+    y.st += o.skuT;
+  });
+  return Object.values(m);
+}
+
+function pDash() {
+  if (!Object.keys(DB.sales).length) return empty();
+  const L = flt(), g = gIx(), P = F.prd !== '', A = L.filter(o => o.sellIn > 0 || sum(o.tgt) > 0);
+  const rows = Object.values(DB.sales).filter(r => r.b === F.b && rowPass(r));
+  const S = sum(rows, rv), T = P ? null : sum(A, o => g >= 0 ? o.tgt[g] : sum(o.tgt));
+  const D = A.filter(o => o.tot > 0), SR = soMonth().flatMap(soCalc).filter(o => pass(o) && o.inc > 0);
+  const mr = m => Object.values(DB.sales).filter(r => r.b === m && rowPass(r));
+  const pm = MS.map(m => ({ l: m.slice(0, 3), v: sum(mr(m), rv) }));
+  const tp = MS.map(m => ({ l: m.slice(0, 3), v: mr(m).filter(r => rv(r) > 0).length }));
+  const tpv = rows.filter(r => rv(r) > 0).length;
+  const k = (l, v) => `<div class="c"><span>${l}</span><b>${v}</b></div>`;
+  const bR = agg('rm', rows, A).sort((a, b) => a.l > b.l ? 1 : -1);
+  const bC = agg('cab', rows, A).sort((a, b) => b.r - a.r).slice(0, 15);
+  const pv = {};
+  rows.forEach(r => pv[r.imd] = (pv[r.imd] || 0) + rv(r));
+  const ia = o => P ? pv[o.imd] || 0 : g >= 0 ? o.ach[g] : o.sellAch;
+  const ac = A.filter(o => ia(o) != null);
+  const top = [...ac].sort((a, b) => ia(b) - ia(a)).slice(0, 10);
+  const low = [...ac].sort((a, b) => ia(a) - ia(b)).slice(0, 10);
+  const gp = GN.map((n, i) => {
+    const r = sum(A, o => o.real[i]), t = sum(A, o => o.tgt[i]);
+    return { l: n, v: t ? r / t : 0, c: cl(t ? r / t : null) };
+  });
+  const rk = o => ({ l: o.imd, v: ia(o), c: P ? undefined : cl(ia(o)) });
+  const lbl = P ? (DB.prod[+F.prd]?.name || '-') : (F.grp || 'Semua group');
+  const pr = DB.prod.map((p, i) => ({ p, i })).filter(x => !F.grp || x.p.grp === F.grp);
+
+  return `<h2>Executive Dashboard — ${F.b}</h2>
+  <div class="bar"><select data-c="grp">${opt(GN, F.grp, 'Semua group (LOTTE, GB5, GB6)')}</select><select data-c="prd"><option value="">Semua item produk</option>${pr.map(x => `<option value="${x.i}" ${F.prd === String(x.i) ? 'selected' : ''}>${E(x.p.name)}</option>`).join('')}</select><span class="mu">Filter: ${E(lbl)}</span></div>
+  <div class="kp">${k('IMD aktif', A.length)}${k('Titik bertransaksi', tpv + ' / ' + rows.length)}${k('Total Sell In', rp(S))}${k('Pencapaian target Sell In', P ? 'n/a' : pc(T ? S / T : null))}${k('IMD dapat insentif reguler', D.length)}${k('IMD tidak dapat', A.length - D.length)}${k('Estimasi insentif reguler', rp(sum(A, o => o.tot)))}${k('IMD dapat Sell Out', SR.length)}${k('Estimasi insentif Sell Out', rp(sum(SR, o => o.inc)))}</div>
+  <div class="gr">
+    <div class="c"><h3>Penjualan per bulan (${E(lbl)})</h3>${bars(pm, jt)}</div>
+    <div class="c"><h3>Titik (outlet) bertransaksi per bulan</h3>${bars(tp, v => v + ' titik')}</div>
+    <div class="c"><h3>Pencapaian LOTTE / GB5 / GB6</h3>${bars(gp, pc, 1.2)}</div>
+    <div class="c"><h3>${P ? 'Sell In per RM' : 'Ach Sell In per RM'}</h3>${bars(bR.map(x => P ? { l: x.l, v: x.r } : { l: x.l, v: x.t ? x.r / x.t : 0, c: cl(x.t ? x.r / x.t : null) }), P ? jt : pc, P ? undefined : 1.2)}</div>
+    <div class="c"><h3>Kelengkapan SKU per RM</h3>${bars(bR.map(x => ({ l: x.l, v: x.st ? x.s / x.st : 0 })), pc, 1)}</div>
+    <div class="c"><h3>Sell In per cabang (top 15)</h3>${bars(bC.map(x => ({ l: x.l, v: x.r })), jt)}</div>
+    <div class="c"><h3>Ranking 10 IMD terbaik</h3>${bars(top.map(rk), P ? jt : pc, P ? undefined : 1.5)}</div>
+    <div class="c"><h3>10 IMD performa terendah</h3>${bars(low.map(rk), P ? jt : pc, P ? undefined : 1.5)}</div>
+  </div>`;
+}
+
+function availData() {
+  const all = Object.values(DB.sales).filter(rowPass);
+  const ms = MS.filter(m => all.some(r => r.b === m));
+  const a = Math.max(0, ms.indexOf(AV.from));
+  const b0 = ms.indexOf(AV.to);
+  const b = b0 < 0 ? ms.length - 1 : b0;
+  const sel = ms.slice(Math.min(a, b), Math.max(a, b) + 1);
+  const O = {}, rows = all.filter(r => sel.includes(r.b));
+  rows.forEach(r => {
+    const x = O[r.out] ??= { out: r.out, nm: r.nm, imd: r.imd, cab: r.cab, rm: r.rm, a: {} };
+    if (rv(r) > 0) x.a[r.b] = 1;
+  });
+  return { ms, sel, O: Object.values(O), all: rows };
+}
+
+function pAvail() {
+  if (!Object.keys(DB.sales).length) return empty();
+  const { ms, sel, O, all } = availData();
+  const P = F.prd !== '', lbl = P ? (DB.prod[+F.prd]?.name || '-') : (F.grp || 'Semua group');
+  const pr = DB.prod.map((p, i) => ({ p, i })).filter(x => !F.grp || x.p.grp === F.grp);
+  const lst = m => new Set(all.filter(r => r.b === m).map(r => r.out)).size;
+  const run = new Set();
+  const ser = sel.map(m => {
+    const A = new Set(all.filter(r => r.b === m && rv(r) > 0).map(r => r.out));
+    A.forEach(x => run.add(x));
+    return { m, act: A.size, lst: lst(m), cum: run.size };
+  });
+  const base = O.length, tot = O.filter(x => Object.keys(x.a).length).length;
+  const rut = O.filter(x => Object.keys(x.a).length === sel.length && sel.length > 0).length;
+  const avg = ser.length ? sum(ser, s => s.act) / ser.length : 0;
+  const k = (l, v) => `<div class="c"><span>${l}</span><b>${v}</b></div>`;
+  const dm = AV.dim, D = {};
+  O.forEach(x => {
+    const y = D[x[dm]] ??= { l: x[dm], base: 0, act: 0, m: sel.map(() => 0) };
+    y.base++;
+    if (Object.keys(x.a).length) y.act++;
+    sel.forEach((m, i) => { if (x.a[m]) y.m[i]++; });
+  });
+  const prod = pr.map(x => {
+    const s = new Set(all.filter(r => r.rup[x.i] > 0).map(r => r.out));
+    return { l: x.p.name, v: base ? s.size / base : 0, n: s.size };
+  }).sort((a, b) => b.v - a.v);
+  const ob = (a, b) => `<option value="${a}" ${dm === a ? 'selected' : ''}>${b}</option>`;
+
+  return `<h2>Dashboard Ketersediaan</h2>
+  <p class="mu">Titik = kode outlet yang bertransaksi (nilai penjualan &gt; 0) pada filter group/produk terpilih.</p>
+  <div class="bar"><select data-c="avf">${opt(ms, sel[0])}</select><span class="mu">s/d</span><select data-c="avt">${opt(ms, sel[sel.length - 1])}</select><select data-c="grp">${opt(GN, F.grp, 'Semua group (LOTTE, GB5, GB6)')}</select><select data-c="prd"><option value="">Semua item produk</option>${pr.map(x => `<option value="${x.i}" ${F.prd === String(x.i) ? 'selected' : ''}>${E(x.p.name)}</option>`).join('')}</select><select data-c="avd">${ob('imd', 'Per IMD')}${ob('cab', 'Per Cabang')}${ob('rm', 'Per RM')}</select></div>
+  <div class="kp">${k('Outlet terdaftar (rentang)', base)}${k('Outlet bertransaksi (akumulasi unik)', tot)}${k('Ketersediaan akumulasi', pc(base ? tot / base : null))}${k('Rata-rata titik aktif / bulan', nf(avg))}${k('Transaksi di semua bulan terpilih', rut)}${k('Tidak pernah transaksi', base - tot)}</div>
+  <div class="gr">
+    <div class="c"><h3>Titik aktif per bulan (${E(lbl)})</h3>${bars(ser.map(s => ({ l: s.m.slice(0, 3), v: s.act })), v => v + ' titik', Math.max(base, 1))}</div>
+    <div class="c"><h3>Ketersediaan per bulan</h3>${bars(ser.map(s => ({ l: s.m.slice(0, 3), v: s.lst ? s.act / s.lst : 0 })), pc, 1)}</div>
+    <div class="c"><h3>Akumulasi outlet unik bertransaksi</h3>${bars(ser.map(s => ({ l: s.m.slice(0, 3), v: s.cum, c: 'var(--ok)' })), v => v + ' titik', Math.max(base, 1))}</div>
+    ${P ? '' : `<div class="c" style="max-height:340px;overflow:auto"><h3>Ketersediaan per produk</h3>${bars(prod.map(x => ({ l: x.l, v: x.v })), pc, 1)}</div>`}
+  </div>
+  <div class="c"><h3>Rincian ${dm === 'imd' ? 'per IMD' : dm === 'cab' ? 'per cabang' : 'per RM'}</h3>${tbl([[dm === 'imd' ? 'Kode IMD' : dm === 'cab' ? 'Cabang' : 'RM', x => E(x.l)], ['Outlet terdaftar', x => x.base, 'n'], ...sel.map((m, i) => [m.slice(0, 3), x => x.m[i], 'n']), ['Akumulasi unik', x => x.act, 'n'], ['Ketersediaan', x => `<b style="color:${cl(x.base ? x.act / x.base : null)}">${pc(x.base ? x.act / x.base : null)}</b>`, 'n']], Object.values(D).sort((a, b) => b.act - a.act))}</div>`;
+}
+
+function pKlas() {
+  if (!Object.keys(DB.sales).length) return empty();
+  const L = flt();
+  return `<h2>Klasemen IMD — ${F.b}</h2><p class="mu">Klasemen hanya indikator monitoring dan <b>tidak</b> memengaruhi insentif reguler.</p><div class="c">${tbl([['Rank', o => o.rank], ['Kode IMD', o => E(o.imd)], ['Cabang', o => E(o.cab)], ['RM', o => E(o.rm)], ['Ach Sell In', o => pc(o.sellAch), 'n'], ['Poin SI', o => o.pS, 'n'], ['Ach Kelengkapan', o => pc(o.skuAch), 'n'], ['Poin Kelengkapan', o => o.pK, 'n'], ['Total Poin', o => '<b>' + o.pt + '</b>', 'n'], ['Status', o => bg(o.st)]], L, o => `data-a="det" data-v="${E(o.imd)}"`)}</div>`;
+}
+
+const detH = o => `<h2>${E(o.imd)} — ${E(o.cab)}</h2><p class="mu">${E(o.rm)} · Grade ${o.grade} · Rank ${o.rank} · ${o.pt} poin (${o.st})</p>${tbl([['Grup', x => x], ['Target', x => rp(o.tgt[GN.indexOf(x)]), 'n'], ['Realisasi', x => rp(o.real[GN.indexOf(x)]), 'n'], ['Ach', x => `<b style="color:${cl(o.ach[GN.indexOf(x)])}">${pc(o.ach[GN.indexOf(x)])}</b>`, 'n']], GN)}<p>Kelengkapan SKU: ${o.sku}/${o.skuT} (${pc(o.skuAch)}) · Display: ${o.dc}/${DB.rules.display.target} · Hari lapor: ${o.hok}</p><p>Insentif: Sell In ${rp(o.iS)} + SKU ${rp(o.iK)} = <b>${rp(o.tot)}</b> <span class="mu">(Display ${rp(o.iD)} tidak dihitung)</span></p>`;
+
+const regRows = L => L.map(o => ({
+  'Kode IMD': o.imd, Cabang: o.cab, RM: o.rm, Grade: o.grade, 'HOK (hari lapor)': o.hok,
+  'Target LOTTE': o.tgt[0], 'Realisasi LOTTE': o.real[0], 'Ach LOTTE': o.ach[0],
+  'Target GB5': o.tgt[1], 'Realisasi GB5': o.real[1], 'Ach GB5': o.ach[1],
+  'Target GB6': o.tgt[2], 'Realisasi GB6': o.real[2], 'Ach GB6': o.ach[2],
+  'Insentif Sell In': o.iS, 'Ach Kelengkapan SKU': o.skuAch, 'Insentif SKU': o.iK,
+  'Ach Display (info)': o.dA, 'Insentif Display (info, tidak dihitung)': o.iD,
+  'Total Insentif (Sell In + SKU)': o.tot, Status: o.tot > 0 ? 'DAPAT' : 'TIDAK DAPAT'
+}));
+
+function pReg() {
+  if (!Object.keys(DB.sales).length) return empty();
+  const L = flt(), g = gIx(), gs = g >= 0 ? [g] : [0, 1, 2];
+  const a = i => [
+    ['Target ' + GN[i], o => rp(o.tgt[i]), 'n'],
+    ['Real ' + GN[i], o => rp(o.real[i]), 'n'],
+    ['Ach ' + GN[i], o => `<b style="color:${cl(o.ach[i])}">${pc(o.ach[i])}</b>`, 'n']
+  ];
+  return `<h2>Insentif Reguler — ${F.b}</h2>
+  <div class="bar"><select data-c="grp">${opt(GN, F.grp, 'Semua group (LOTTE, GB5, GB6)')}</select></div>
+  <div class="kp"><div class="c"><span>Total insentif (Sell In + SKU)</span><b>${rp(sum(L, o => o.tot))}</b></div><div class="c"><span>IMD dapat insentif</span><b class="ok">${L.filter(o => o.tot > 0).length}</b></div><div class="c"><span>IMD tidak dapat</span><b class="bad">${L.filter(o => !o.tot).length}</b></div></div>
+  <div class="c">${tbl([['Kode IMD', o => `<a data-a="det" data-v="${E(o.imd)}" style="cursor:pointer;color:var(--pri2)">${E(o.imd)}</a>`], ['Cabang', o => E(o.cab)], ['RM', o => E(o.rm)], ['Grade', o => o.grade], ['HOK', o => o.hok, 'n'], ...gs.flatMap(a), ['Insentif Sell In', o => rp(o.iS), 'n'], ['Ach SKU', o => pc(o.skuAch), 'n'], ['Insentif SKU', o => rp(o.iK), 'n'], ['Total (Sell In + SKU)', o => '<b>' + rp(o.tot) + '</b>', 'n'], ['Status', o => bg(o.tot > 0 ? 'DAPAT' : 'TIDAK DAPAT')], ['Ach Display (info)', o => pc(o.dA), 'n'], ['Insentif Display (info)', o => `<span class="mu">${rp(o.iD)}</span>`, 'n']], L)}</div>
+  <p class="mu">Grade bertanda <b>B*</b> menggunakan tarif default Grade B karena belum tercantum di sheet master (dapat diubah di menu <b>Master Data</b>). Syarat: semua grup bertarget ≥ ${pc(DB.rules.sellin.min)}.</p>`;
+}
+
+const soRows = p => soCalc(p).filter(pass).map(o => ({
+  Kompetisi: p.nama, Rank: o.rank || '-', 'Rank RM': o.rankRM || '-', RM: o.rm, Cabang: o.cab,
+  'Kode IMD': o.imd, Produk: p.metrics.join(' + '), 'Total Sell Out (karton)': +o.qty.toFixed(2),
+  Target: p.target, 'Pencapaian %': o.pct, Insentif: o.inc,
+  Status: o.inc > 0 ? 'Mendapat insentif' : o.ok ? 'Memenuhi minimum' : 'Belum memenuhi minimum'
+}));
+
+function pSO() {
+  const n = Object.keys(DB.so).length;
+  const up = `<div class="c"><h3>Data Sell Out — upload manual</h3><p class="mu">Kolom: <b>Tanggal, Kode IMD, Nama Outlet, Produk, Qty (satuan terkecil)</b>, serta RM dan Cabang (opsional).</p><div class="bar"><input type="file" id="fso" accept=".xlsx,.xls,.csv"><select id="smo"><option value="ganti">Ganti semua data</option><option value="tambah">Tambah / perbarui</option></select><button data-a="impSO">Upload</button><button class="g" data-a="tplSO">Download template</button><button class="r" data-a="wipeSO">Kosongkan data</button></div><p class="mu">${n} baris sell out tersimpan${DB.solog.map(l => ' · ' + E(l)).join('')}</p></div>`;
+  if (!DB.progs.length) return `<h2>Insentif Sell Out</h2>${up}<div class="c" style="margin-top:12px"><h3>Belum ada program kompetisi</h3><p class="mu">Buat program kompetisi di menu <b>Setting Skema Insentif</b>.</p></div>`;
+  const p = DB.progs.find(x => x.id === SO) || DB.progs[0], R = soRows(p);
+  return `<h2>Insentif Sell Out</h2>${up}<div class="bar" style="margin-top:12px"><select data-c="so">${DB.progs.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${E(x.nama)}${x.aktif ? '' : ' (nonaktif)'}</option>`).join('')}</select><span class="mu">${p.mulai} s/d ${p.selesai} · ${p.jenis} · ${p.metrics.map(E).join(' + ')}</span></div><div class="kp"><div class="c"><span>Peserta</span><b>${R.length}</b></div><div class="c"><span>Mendapat insentif</span><b>${R.filter(r => r.Insentif > 0).length}</b></div><div class="c"><span>Total insentif</span><b>${rp(sum(R, r => r.Insentif))}</b></div></div><div class="c">${tbl(Object.keys(R[0] || { Info: 1 }).map(k => [k, r => k === 'Pencapaian %' ? pc(r[k]) : k === 'Insentif' ? rp(r[k]) : E(r[k]), k === 'Insentif' || k.includes('karton') ? 'n' : '']), R)}</div>`;
+}
+
+const KAT = ['Display Before', 'Display After', 'Aktivitas Penjualan', 'Aktivasi', 'Branding', 'Dokumentasi Lainnya'];
+const safeU = u => /^https:\/\//.test(u) ? u : '#';
+const outNm = c => OUTNM[c] || '';
+
+function docsAll() {
+  const o = [];
+  Object.values(DB.visits).forEach(v => {
+    if (v.b !== F.b) return;
+    const i = IMDI[v.imd] || {}, cab = i.cab || v.cab;
+    if (!rowPass({ imd: v.imd, rm: i.rm, rcm: i.rcm, cab })) return;
+    const b = { imd: v.imd, cab, tgl: v.tgl, kat: 'Display (Form harian)', out: v.out, nm: outNm(v.out) };
+    if (v.f1) o.push({ ...b, u: v.f1, ket: 'Foto GB5/GB6' });
+    if (v.f2) o.push({ ...b, u: v.f2, ket: 'Foto LOTTE' });
+  });
+  DB.docs.forEach(d => {
+    const i = IMDI[d.imd] || {}, cab = d.cab || i.cab || '';
+    if (MN[+d.tgl.slice(5, 7) - 1] === F.b && rowPass({ imd: d.imd, rm: i.rm, rcm: i.rcm, cab })) {
+      o.push({ ...d, cab, nm: d.nm || outNm(d.out) });
+    }
+  });
+  return o.filter(d => (!DF.tgl || d.tgl === DF.tgl) && (!DF.kat || d.kat === DF.kat)).sort((a, b) => b.tgl.localeCompare(a.tgl));
+}
+
+function pDoc() {
+  const D = docsAll();
+  return `<h2>Dokumentasi IMD — ${F.b}</h2>
+  <div class="c"><h3>Tambah link Google Drive</h3><div class="bar"><input id="dI" placeholder="Kode IMD"><input id="dC" placeholder="Cabang"><input id="dO" placeholder="Kode pelanggan/outlet"><input id="dM" placeholder="Nama outlet"><input id="dT" type="date"><select id="dK">${opt(KAT, '')}</select><input id="dU" placeholder="Link folder / foto Drive (https://…)" style="min-width:240px"><input id="dN" placeholder="Keterangan"><button data-a="addDoc">Simpan</button></div></div>
+  <div class="bar" style="margin-top:12px"><input type="date" data-c="dft" value="${DF.tgl}"><select data-c="dfk">${opt(KAT.concat('Display (Form harian)'), DF.kat, 'Semua kategori')}</select><span class="mu">${D.length} dokumentasi</span></div>
+  <div class="c">${tbl([['Tanggal', d => E(d.tgl)], ['Kode IMD', d => E(d.imd)], ['Cabang', d => E(d.cab)], ['Kode Pelanggan', d => E(d.out)], ['Nama Outlet', d => E(d.nm)], ['Kategori', d => E(d.kat)], ['Keterangan', d => E(d.ket || '')], ['Link Dokumentasi', d => `<a href="${E(safeU(d.u))}" target="_blank" rel="noopener" style="color:var(--pri2)">${E(d.u)}</a>`]], D.slice(0, 500))}</div>`;
+}
+
+function pSales() {
+  const R = Object.values(DB.sales).filter(r => r.b === F.b && rowPass(r) && (!OS || (r.nm + r.out).toUpperCase().includes(OS.toUpperCase())) && (PF === '' || r.rup[+PF] > 0));
+  const byI = {}, bp = DB.prod.map(() => 0), bg3 = [0, 0, 0];
+  R.forEach(r => {
+    const x = byI[r.imd] ??= { imd: r.imd, g: [0, 0, 0] };
+    r.g.forEach((v, i) => { x.g[i] += v; bg3[i] += v; });
+    r.rup.slice(0, 35).forEach((v, i) => bp[i] += v);
+  });
+  return `<h2>Data Penjualan — ${F.b}</h2>
+  <div class="bar"><input placeholder="Cari nama/kode outlet" value="${E(OS)}" data-c="os"><select data-c="pf"><option value="">Semua produk</option>${DB.prod.map((p, i) => `<option value="${i}" ${PF === String(i) ? 'selected' : ''}>${E(p.name)}</option>`).join('')}</select><span class="mu">${R.length} baris</span></div>
+  <div class="gr"><div class="c"><h3>Per group</h3>${tbl([['Group', x => x], ['Sell In', x => rp(bg3[GN.indexOf(x)]), 'n']], GN)}</div><div class="c" style="max-height:260px;overflow:auto"><h3>Per IMD</h3>${tbl([['IMD', x => E(x.imd)], ['Total', x => rp(sum(x.g)), 'n']], Object.values(byI))}</div><div class="c" style="max-height:260px;overflow:auto"><h3>Per SKU</h3>${tbl([['SKU', x => E(x.name)], ['Sell In', x => rp(bp[x.i]), 'n']], DB.prod.map((p, i) => ({ ...p, i })))}</div></div>
+  <div class="c">${tbl([['Kode IMD', r => E(r.imd)], ['Cabang', r => E(r.cab)], ['Kode Outlet', r => E(r.out)], ['Nama Outlet', r => E(r.nm)], ['LOTTE', r => rp(r.g[0]), 'n'], ['GB5', r => rp(r.g[1]), 'n'], ['GB6', r => rp(r.g[2]), 'n'], ['Total', r => rp(sum(r.g)), 'n'], ...(PF !== '' ? [['Produk terpilih', r => rp(r.rup[+PF]), 'n']] : [])], R.slice(0, 300))}</div>`;
+}
+
+function pMst() {
+  const I = Object.entries(IMDI).sort();
+  return `<h2>Master Data</h2><div class="gr"><div class="c" style="max-height:70vh;overflow:auto"><h3>Daftar IMD (${I.length}) — grade dapat diubah</h3>${tbl([['Kode IMD', x => E(x[0])], ['Cabang', x => E(x[1].cab)], ['RM', x => E(x[1].rm)], ['RCM', x => E(x[1].rcm)], ['Grade', x => `<select data-c="gr" data-v="${E(x[0])}">${opt(['A', 'B'], DB.grade[x[0]] || '', 'B* (Default)')}</select>`]], I)}</div>
+  <div class="c" style="max-height:70vh;overflow:auto"><h3>Produk (35 kolom Excel)</h3>${tbl([['Ya', p => `<input type="checkbox" data-c="sk" data-v="${p.i}" ${DB.skuOff.includes(p.i) ? '' : 'checked'}>`], ['SKU', p => E(p.name)], ['Grup', p => p.grp || '-'], ['Harga/pcs', p => nf(p.price), 'n'], ['Min order', p => p.min, 'n']], DB.prod.map((p, i) => ({ ...p, i })))}</div></div>`;
+}
+
+function pSet() {
+  const p = DB.progs.find(x => x.id === EP);
+  const n = p || { id: 0, nama: '', mulai: '', selesai: '', jenis: 'BERTINGKAT', keKarton: 1, minQty: 0, target: 0, metrics: [], tiers: [], prizes: [], scope: [], aktif: true };
+  return `<h2>Setting Skema Insentif</h2>
+  <div class="c"><h3>Aturan Reguler &amp; Klasemen (JSON)</h3><textarea id="rj" rows="12">${E(JSON.stringify(DB.rules, null, 1))}</textarea><p><button data-a="saveR">Simpan aturan</button> <button class="g" data-a="resetR">Kembalikan default</button></p></div>
+  <div class="c" style="margin-top:12px"><h3>Program Sell Out</h3><div class="bar"><select data-c="ep"><option value="0">+ Program baru</option>${DB.progs.map(x => `<option value="${x.id}" ${x.id === EP ? 'selected' : ''}>${E(x.nama)}</option>`).join('')}</select></div>
+  <label>Nama program</label><input id="pn" value="${E(n.nama)}" style="width:100%"><div class="bar"><div><label>Mulai</label><input id="pm" type="date" value="${n.mulai}"></div><div><label>Selesai</label><input id="ps" type="date" value="${n.selesai}"></div><div><label>Jenis</label><select id="pj">${opt(['BERTINGKAT', 'TETAP', 'RANKING'], n.jenis)}</select></div><div><label>Konversi ke karton</label><input id="pk" type="number" value="${n.keKarton}"></div><div><label>Minimum (karton)</label><input id="pq" type="number" value="${n.minQty}"></div><div><label>Target (karton)</label><input id="pt" type="number" value="${n.target}"></div></div>
+  <label>Produk kompetisi</label>${soProds().map(l => `<label style="display:inline-block;margin-right:12px;color:var(--tx)"><input type="checkbox" class="pmx" value="${E(l)}" ${n.metrics.includes(l) ? 'checked' : ''}> ${E(l.slice(0, 50))}</label>`).join('') || '<span class="mu">Upload data Sell Out dulu</span>'}
+  <label>Tier insentif (dari|sampai|nominal)</label><textarea id="pr" rows="4">${n.tiers.map(t => t.join('|').replace('null', '')).join('\n')}</textarea>
+  <label>Hadiah ranking (nominal dipisah koma)</label><input id="pz" value="${n.prizes.join(',')}" style="width:100%">
+  <label>Peserta khusus (kode IMD dipisah koma)</label><input id="pc" value="${E(n.scope.join(','))}" style="width:100%">
+  <label><input type="checkbox" id="pa" ${n.aktif ? 'checked' : ''}> Aktif</label><p><button data-a="saveP">Simpan program</button> ${p ? '<button class="r" data-a="delP">Hapus</button>' : ''}</p></div>`;
+}
+
+function pIO() {
+  const m = F.b;
+  const rep = [
+    ['Klasemen nasional', 'kl'],
+    ['Klasemen per RM', 'klrm'],
+    ['Insentif reguler', 'reg'],
+    ['Insentif Sell Out', 'so'],
+    ['Detail penjualan', 'sales'],
+    ['Dokumentasi foto', 'doc'],
+    ['Ketersediaan outlet (per bulan)', 'avail'],
+    ['Total biaya insentif', 'cost']
+  ];
+  const activeCfg = getSavedCloudCfg() || (MANUAL_FIREBASE_CONFIG.apiKey ? MANUAL_FIREBASE_CONFIG : null);
+  return `<h2>Import &amp; Export Data</h2>
+  <div class="c" style="margin-bottom:12px"><h3>Koneksi Cloud &amp; Link Berbagi Stabil</h3>
+  <p class="mu">Agar data hasil upload Excel otomatis tersimpan di server dan <b>tetap muncul saat link dibagikan ke orang lain</b>, tempelkan konfigurasi <code>firebaseConfig</code> Anda di bawah ini lalu klik <b>Hubungkan Cloud</b>.</p>
+  <div class="bar"><textarea id="cfgIn" rows="3" placeholder='Tempel firebaseConfig dari Firebase Console di sini, contoh: {"apiKey":"AIza...","projectId":"...","appId":"..."}'>${activeCfg ? E(JSON.stringify(activeCfg)) : ''}</textarea></div>
+  <div class="bar"><button data-a="saveCfg">Hubungkan Cloud</button><button class="g" data-a="copyShare">Salin Link Berbagi (Dengan Data Cloud)</button></div></div>
+  <div class="c"><h3>Import Excel</h3><p class="mu">Unggah file Excel (maks. ${MAXMB} MB per file). Sheet dikenali otomatis: DATA PENJUALAN, TARGET IMD OKT - DES 2026, KLASEMEN IMD / DASHBOARD IMD, ALL RESPONSE.</p><input type="file" id="fi" accept=".xlsx,.xlsm" multiple> <button data-a="imp">Import</button><ul>${DB.log.map(l => `<li>${E(l)}</li>`).join('')}</ul><p class="mu">Status sinkronisasi: <b id="st-io">${E(ST)}</b> <button class="g" data-a="pushNow">Sinkronkan sekarang</button>. ${Object.keys(DB.sales).length} baris penjualan · ${Object.keys(DB.visits).length} laporan harian.</p>
+  <div class="bar"><button class="g" data-a="bkJson">Cadangkan JSON</button><label class="g" style="display:inline-block;padding:7px 10px;border:1px solid var(--ln);border-radius:8px;cursor:pointer;background:var(--lt);color:var(--pri);margin:0">Pulihkan JSON <input type="file" id="fjson" accept=".json" style="display:none" data-c="rjson"></label><button class="r" data-a="wipe">Hapus semua data</button></div></div>
+  <div class="c" style="margin-top:12px"><h3>Export (${m}, mengikuti filter)</h3>${rep.map(([l, k]) => `<div class="bar"><span style="min-width:190px">${l}</span><button class="g" data-a="ex" data-v="${k}|csv">CSV</button><button class="g" data-a="ex" data-v="${k}|xlsx">Excel</button></div>`).join('')}</div>`;
+}
+
+function repRows(k) {
+  const L = flt();
+  if (k === 'kl' || k === 'klrm') {
+    const R = L.map(o => ({ Rank: o.rank, 'Kode IMD': o.imd, Cabang: o.cab, RM: o.rm, 'Ach Sell In': o.sellAch, 'Poin Sell In': o.pS, 'Ach Kelengkapan': o.skuAch, 'Poin Kelengkapan': o.pK, 'Total Poin': o.pt, Status: o.st }));
+    return k === 'klrm' ? R.sort((a, b) => a.RM.localeCompare(b.RM) || a.Rank - b.Rank) : R;
+  }
+  if (k === 'avail') {
+    const { sel, O } = availData();
+    return O.map(x => ({ 'Kode IMD': x.imd, Cabang: x.cab, RM: x.rm, 'Kode Pelanggan': x.out, 'Nama Outlet': x.nm, ...Object.fromEntries(sel.map(m => [m, x.a[m] ? 1 : 0])), 'Jumlah Bulan Transaksi': Object.keys(x.a).length }));
+  }
+  if (k === 'reg') return regRows(L);
+  if (k === 'so') return DB.progs.filter(p => p.aktif).flatMap(p => soRows(p));
+  if (k === 'sales') return Object.values(DB.sales).filter(r => r.b === F.b && rowPass(r)).map(r => ({ RM: r.rm, RCM: r.rcm, Cabang: r.cab, 'Kode IMD': r.imd, 'Kode Outlet': r.out, 'Nama Outlet': r.nm, Bulan: r.b, LOTTE: r.g[0], GB5: r.g[1], GB6: r.g[2], ...Object.fromEntries(DB.prod.map((p, i) => [p.name, r.rup[i]])) }));
+  if (k === 'doc') return docsAll().map(d => ({ 'Kode IMD': d.imd, Cabang: d.cab, 'Kode Pelanggan': d.out, 'Nama Outlet': d.nm, Tanggal: d.tgl, Kategori: d.kat, Keterangan: d.ket, Link: d.u }));
+  const m = {};
+  L.forEach(o => {
+    const x = m[o.rm] ??= { RM: o.rm, 'Insentif Sell In': 0, 'Insentif SKU': 0, 'Insentif Display': 0, 'Total Reguler': 0 };
+    x['Insentif Sell In'] += o.iS;
+    x['Insentif SKU'] += o.iK;
+    x['Insentif Display'] += o.iD;
+    x['Total Reguler'] += o.tot;
+  });
+  const so = DB.progs.filter(p => p.aktif).flatMap(p => soCalc(p)).filter(pass);
+  return Object.values(m).map(x => ({ ...x, 'Insentif Sell Out': sum(so.filter(o => o.rm === x.RM), o => o.inc) }));
+}
+
+function exp(k, f) {
+  const rows = repRows(k);
+  if (!rows.length) return toast('Tidak ada data untuk diekspor');
+  if (f === 'csv') {
+    const ks = Object.keys(rows[0]);
+    const q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const data = '\ufeff' + [ks.join(','), ...rows.map(r => ks.map(c => q(r[c])).join(','))].join('\n');
+    downloadBlob(`IMD_${k}_${F.b}.csv`, data, 'text/csv;charset=utf-8;');
+  } else {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Laporan');
+    const data = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+    downloadBlob(`IMD_${k}_${F.b}.xlsx`, data, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+  toast('Berkas laporan diunduh');
+}
+
+const PAGES = { dash: pDash, avail: pAvail, klas: pKlas, reg: pReg, so: pSO, doc: pDoc, sales: pSales, mst: pMst, set: pSet, io: pIO };
+
+function render() {
+  nav();
+  $('#fb').style.display = ['io', 'set', 'mst'].includes(PG) ? 'none' : 'flex';
+  $('#pg').innerHTML = PAGES[PG]();
+  const bs = document.querySelector('#fb select');
+  if (bs) bs.style.display = PG === 'avail' ? 'none' : '';
+}
+
+const ACT = {
+  pg: v => { PG = v; render(); },
+  cm: () => { $('#md').style.display = 'none'; },
+  det: v => { const o = perIMD(F.b).find(x => x.imd === v); if (o) modal(detH(o)); },
+  saveCfg: async () => {
+    const parsed = parseFirebaseInput($('#cfgIn').value);
+    if (!parsed) return toast('Format firebaseConfig tidak valid. Pastikan ada apiKey dan projectId.');
+    try { localStorage.setItem('imd_cloud_cfg', JSON.stringify(parsed)); } catch (e) {}
+    fdb = null;
+    cloudInitPromise = null;
+    const d = await initCloud();
+    if (d) {
+      const hasLocal = Object.keys(DB.sales).length + Object.keys(DB.so).length + Object.keys(DB.visits).length > 0;
+      if (hasLocal) await push(true);
+      else await pull();
+      startRealtimeSync();
+      render();
+      toast('Terhubung ke Cloud! Data siap dibagikan.');
+    }
+  },
+  copyShare: () => {
+    const cfg = getSavedCloudCfg() || (MANUAL_FIREBASE_CONFIG.apiKey ? MANUAL_FIREBASE_CONFIG : null);
+    let shareUrl = location.href.split('#')[0];
+    if (cfg) {
+      shareUrl += '#cfg=' + encodeURIComponent(btoa(JSON.stringify(cfg)));
+    }
+    const ta = document.createElement('textarea');
+    ta.value = shareUrl;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast(cfg ? 'Link berbagi (terhubung ke Cloud) berhasil disalin!' : 'Link halaman disalin (hubungkan Cloud dulu agar data ikut terbawa)');
+  },
+  imp: () => {
+    const f = [...$('#fi').files];
+    if (!f.length) return toast('Pilih file dulu');
+    if (f.some(x => x.size > MAXMB * 1048576)) return toast('Ukuran file melebihi batas ' + MAXMB + ' MB');
+    doImport(f);
+  },
+  bkJson: () => {
+    downloadBlob(`IMD_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(DB), 'application/json');
+    toast('Cadangan JSON diunduh');
+  },
+  wipe: () => {
+    if (!$('#wc')) $('[data-a=wipe]').insertAdjacentHTML('afterend', ' <span id="wc">Yakin? <button class="r" data-a="wipe2">Ya, hapus</button></span>');
+  },
+  wipe2: async () => {
+    DB = { ...DB, sales: {}, prod: [], tgtIMD: {}, grade: {}, visits: {}, vl: [], docs: [], log: [] };
+    IMDI = {};
+    await sv();
+    fillF();
+    render();
+    toast('Seluruh data penjualan dikosongkan');
+  },
+  ex: v => { const [k, f] = v.split('|'); exp(k, f); },
+  pushNow: async () => {
+    await push(true);
+    await pull();
+    toast('Sinkronisasi dua arah selesai');
+  },
+  impSO: () => {
+    const f = $('#fso').files[0];
+    if (!f) return toast('Pilih file sell out dulu');
+    if (f.size > MAXMB * 1048576) return toast('Ukuran file melebihi batas ' + MAXMB + ' MB');
+    doImportSO(f, $('#smo').value);
+  },
+  tplSO,
+  wipeSO: () => {
+    if (!$('#ws')) $('[data-a=wipeSO]').insertAdjacentHTML('afterend', ' <span id="ws">Yakin? <button class="r" data-a="wipeSO2">Ya, kosongkan</button></span>');
+  },
+  wipeSO2: async () => { DB.so = {}; DB.solog = []; await sv(); render(); },
+  resetR: async () => { DB.rules = JSON.parse(JSON.stringify(DEF_RULES)); await sv(); render(); },
+  saveR: async () => {
+    try {
+      const r = JSON.parse($('#rj').value);
+      if (!r.sellin || !r.sku || !r.display || !r.klasemen) throw Error('struktur kurang');
+      DB.rules = r;
+      await sv();
+      toast('Aturan disimpan');
+      render();
+    } catch (e) { toast('JSON tidak valid: ' + e.message); }
+  },
+  saveP: async () => {
+    const tiers = $('#pr').value.split('\n').filter(x => x.trim()).map(l => {
+      const [a, b, c] = l.split('|');
+      return [num(a), b === '' || b == null ? null : num(b), num(c)];
+    });
+    const p = {
+      id: EP || Date.now(), nama: $('#pn').value.trim() || 'Program baru',
+      mulai: $('#pm').value, selesai: $('#ps').value, jenis: $('#pj').value,
+      keKarton: num($('#pk').value) || 1, minQty: num($('#pq').value), target: num($('#pt').value),
+      metrics: [...document.querySelectorAll('.pmx:checked')].map(x => x.value),
+      tiers, prizes: $('#pz').value.split(',').map(x => num(x)).filter(x => x),
+      scope: $('#pc').value.split(',').map(x => x.trim().toUpperCase()).filter(Boolean),
+      aktif: $('#pa').checked
+    };
+    if (!p.mulai || !p.selesai) return toast('Isi periode program');
+    const i = DB.progs.findIndex(x => x.id === p.id);
+    i < 0 ? DB.progs.push(p) : DB.progs[i] = p;
+    EP = p.id; SO = p.id;
+    await sv();
+    toast('Program disimpan');
+    render();
+  },
+  delP: async () => { DB.progs = DB.progs.filter(x => x.id !== EP); EP = DB.progs[0]?.id || 0; await sv(); render(); },
+  addDoc: async () => {
+    const u = $('#dU').value.trim(), i = $('#dI').value.trim().toUpperCase();
+    if (!/^https:\/\//.test(u) || !i || !$('#dT').value) return toast('Isi kode IMD, tanggal, dan link https');
+    DB.docs.push({ imd: i, cab: $('#dC').value.trim(), out: $('#dO').value.trim(), nm: $('#dM').value.trim(), tgl: $('#dT').value, kat: $('#dK').value, u, ket: $('#dN').value.trim() });
+    await sv();
+    render();
+  }
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (t && ACT[t.dataset.a]) ACT[t.dataset.a](t.dataset.v, t);
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target, c = t.dataset.c;
+  if (!c) return;
+  const v = t.type === 'checkbox' ? t.checked : t.value;
+  if (['b', 'rm', 'rcm', 'cab', 'imd', 'grp', 'prd'].includes(c)) {
+    F[c] = v;
+    if (c === 'grp') F.prd = '';
+    return render();
+  }
+  if (c === 'so') SO = +v;
+  else if (c === 'ep') EP = +v;
+  else if (c === 'dft') DF.tgl = v;
+  else if (c === 'dfk') DF.kat = v;
+  else if (c === 'pf') PF = v;
+  else if (c === 'avf') AV.from = v;
+  else if (c === 'avt') AV.to = v;
+  else if (c === 'avd') AV.dim = v;
+  else if (c === 'os') OS = v;
+  else if (c === 'gr') {
+    v ? DB.grade[t.dataset.v] = v : delete DB.grade[t.dataset.v];
+    await sv();
+    return;
+  } else if (c === 'sk') {
+    const i = +t.dataset.v;
+    DB.skuOff = v ? DB.skuOff.filter(x => x !== i) : [...DB.skuOff, i];
+    await sv();
+    return;
+  } else if (c === 'rjson') {
+    const file = t.files && t.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== 'object' || !parsed.sales) throw Error('Format JSON tidak valid');
+      DB = { ...DB, ...parsed };
+      await sv();
+      boot();
+      toast('Cadangan JSON berhasil dipulihkan');
+    } catch (err) { toast('Gagal memulihkan JSON: ' + err.message); }
+    return;
+  }
+  render();
+});
+
+function boot() {
+  idx();
+  const bs = Object.values(DB.sales).filter(r => sum(r.g) > 0).map(r => r.b);
+  F.b = MS.filter(m => bs.includes(m)).pop() || F.b;
+  fillF();
+  render();
+}
+
+async function start() {
+  nav();
+  $('#pg').innerHTML = '<div class="c">Memuat data…</div>';
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  const d = await ld();
+  if (d && d.sales) {
+    DB = { ...DB, ...d };
+    if (!d.v2) { DB.progs = []; DB.so = {}; DB.solog = []; DB.v2 = true; await sv(); }
+  }
+  boot();
+  await pull();
+  startRealtimeSync();
+}
+
+// Langsung jalankan aplikasi tanpa halaman login
+start();
+</script>
+</body>
+</html>
