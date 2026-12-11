@@ -9,9 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- SheetJS untuk membaca & menulis file Excel (.xlsx, .xlsm, .csv) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <!-- Firebase Firestore Web SDK Compat v10.14.1 -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #f4f7fc;
@@ -364,91 +361,86 @@
     let PG = 'dash', VER = 0, CH = {}, SO = 0, EP = 0, OUTNM = {}, AV = { from: '', to: '', dim: 'imd' }, DF = { tgl: '', kat: '' }, PF = '', OS = '', IMDI = {};
 
     // =========================================================================
-    // KONFIGURASI FIREBASE FIRESTORE (Proyek: imd-assemble)
+    // KONFIGURASI SUPABASE REST API (https://cfztjhanbxdyctclemxy.supabase.co)
     // =========================================================================
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "imd-assemble",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+    const DEFAULT_SUPABASE_CONFIG = {
+      url: "https://cfztjhanbxdyctclemxy.supabase.co",
+      anonKey: ""
     };
 
-    const LS_FB_KEY = 'imd_firebase_config_v1';
+    const LS_SB_KEY = 'imd_supabase_config_v1';
     const LS_USERS_KEY = 'imd_local_users_v1';
 
-    function getFirebaseConfig() {
+    function getSupabaseConfig() {
       try {
-        const saved = localStorage.getItem(LS_FB_KEY);
+        const saved = localStorage.getItem(LS_SB_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+          if (parsed && parsed.url) {
+            return {
+              url: parsed.url.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, ''),
+              anonKey: (parsed.anonKey || '').trim()
+            };
+          }
         }
       } catch (e) {}
-      return DEFAULT_FIREBASE_CONFIG;
+      return DEFAULT_SUPABASE_CONFIG;
     }
 
-    let FB_DB = null;
-    let FB_READY = false;
-    let UNSUB_META = null;
+    let SB_READY = false;
+    let POLL_TIMER = null;
     let IS_PUSHING = false;
 
     function updateLoginDbBadge() {
       const el = $('#lg-db-stat');
       if (!el) return;
-      if (FB_READY && FB_DB) {
-        el.innerHTML = `<span class="sync-dot online"></span>Cloud Online (${E(getFirebaseConfig().projectId)})`;
+      const cfg = getSupabaseConfig();
+      if (SB_READY && cfg.anonKey) {
+        el.innerHTML = `<span class="sync-dot online"></span>Supabase Online Terhubung`;
       } else {
-        el.innerHTML = `<span class="sync-dot err"></span>Database Online belum diatur`;
+        el.innerHTML = `<span class="sync-dot err"></span>Masukkan Supabase API Key`;
       }
     }
 
-    function initFirebase() {
-      if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
-      FB_DB = null;
-      FB_READY = false;
-      const cfg = getFirebaseConfig();
-      if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === 'undefined') {
-        updateLoginDbBadge();
-        return false;
-      }
-      try {
-        if (firebase.apps && firebase.apps.length) {
-          const existing = firebase.apps[0];
-          if (existing.options.apiKey !== cfg.apiKey || existing.options.projectId !== cfg.projectId) {
-            existing.delete().then(() => {
-              firebase.initializeApp(cfg);
-              FB_DB = firebase.firestore();
-              FB_READY = true;
-              updateLoginDbBadge();
-            });
-            return true;
-          } else {
-            FB_DB = firebase.firestore();
-            FB_READY = true;
-          }
-        } else {
-          firebase.initializeApp(cfg);
-          FB_DB = firebase.firestore();
-          FB_READY = true;
-        }
-        updateLoginDbBadge();
-        return FB_READY;
-      } catch (e) {
-        console.warn('Inisialisasi Firebase gagal:', e);
-        updateLoginDbBadge();
-        return false;
-      }
+    function initSupabase() {
+      if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+      const cfg = getSupabaseConfig();
+      SB_READY = !!(cfg && cfg.url && cfg.anonKey);
+      updateLoginDbBadge();
+      return SB_READY;
     }
 
-    initFirebase();
+    async function sbReq(path, opt = {}) {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey) throw new Error('Supabase Anon Key belum diisi');
+      const headers = {
+        'apikey': cfg.anonKey,
+        'Authorization': 'Bearer ' + cfg.anonKey,
+        'Content-Type': 'application/json',
+        ...(opt.headers || {})
+      };
+      const res = await fetch(`${cfg.url}/rest/v1/${path}`, { ...opt, headers });
+      if (!res.ok) {
+        const txt = await res.text();
+        let msg = `HTTP ${res.status}`;
+        try {
+          const j = JSON.parse(txt);
+          msg = j.message || j.hint || j.details || msg;
+        } catch (e) {}
+        throw new Error(msg);
+      }
+      if (res.status === 204) return null;
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    initSupabase();
 
     // =========================================================================
-    // STORAGE: INDEXEDDB + FIREBASE FIRESTORE (GZIP + MULTI-CHUNK ~400 KB)
+    // STORAGE: INDEXEDDB + SUPABASE REST API (GZIP + MULTI-CHUNK ~400 KB)
     // =========================================================================
     const MAXMB = 200; // Mendukung file Excel besar hingga 200 MB
-    const CK = 400000;   // Ukuran chunk ~400 KB aman di bawah batas 1 MB dokumen Firestore
+    const CK = 400000;   // Ukuran chunk ~400 KB aman & cepat untuk Supabase REST API
     let ROLE = '', SID = '', SESS = null, USERS = null;
     let ST = 'Menunggu…', ST_TYPE = 'local', LAST_SYNC = '', SRV = [], PT = null, TRY = 0, LOCK = 0;
 
@@ -542,20 +534,21 @@
     }
 
     async function push(manual = false) {
-      if (!FB_READY || !FB_DB) {
-        return stat('Offline — Database Online belum dikonfigurasi', 'err');
+      if (!SB_READY) {
+        return stat('Offline — Supabase API Key belum diisi', 'err');
       }
       if (ROLE !== 'admin') {
-        return stat('Terhubung ke Database Online ✓', 'online');
+        return stat('Terhubung ke Supabase Online ✓', 'online');
       }
       if (IS_PUSHING) return;
       IS_PUSHING = true;
       try {
-        stat('Mengunggah ke Database Online…', 'local');
+        stat('Mengunggah ke Supabase Online…', 'local');
         setUploadProg(10, true);
-        const metaSnap = await FB_DB.collection('store').doc('meta').get();
-        if (!manual && metaSnap.exists) {
-          const remoteTs = metaSnap.data().ts || 0;
+        const metas = await sbReq('imd_store?id=eq.meta&select=*');
+        const metaRow = metas && metas[0];
+        if (!manual && metaRow && metaRow.data) {
+          const remoteTs = metaRow.data.ts || 0;
           if (remoteTs > (DB.ts || 0)) {
             IS_PUSHING = false;
             setUploadProg(0, false);
@@ -572,45 +565,57 @@
           const c = t.slice(i * CK, (i + 1) * CK);
           const k = c.length + ':' + hsh(c);
           hh.push(k);
-          if (SRV[i] !== k || manual) chunksToWrite.push({ i, c });
+          if (SRV[i] !== k || manual) chunksToWrite.push({ id: 'c' + i, data: { t: c } });
         }
-        // Upload batch paralel (maks 5 chunk per gelombang agar cepat & stabil)
+        // Upload batch paralel (maks 5 chunk per gelombang ke tabel imd_store)
         const BATCH = 5;
         for (let b = 0; b < chunksToWrite.length; b += BATCH) {
           const slice = chunksToWrite.slice(b, b + BATCH);
-          await Promise.all(slice.map(item => FB_DB.collection('store').doc('c' + item.i).set({ t: item.c })));
+          await sbReq('imd_store?on_conflict=id', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify(slice)
+          });
           setUploadProg(15 + Math.round(((b + slice.length) / Math.max(1, chunksToWrite.length)) * 75), true);
         }
-        await FB_DB.collection('store').doc('meta').set({ n, ts: DB.ts, z, h: hh, by: SID });
+        await sbReq('imd_store?on_conflict=id', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([{ id: 'meta', data: { n, ts: DB.ts, z, h: hh, by: SID } }])
+        });
         SRV = hh;
         LAST_SYNC = fmtTime(Date.now());
         setUploadProg(100, true);
         setTimeout(() => setUploadProg(0, false), 800);
-        stat(`Terhubung ke Database Online ✓ (${n} bagian)`, 'online');
-        if (manual) toast('Data berhasil disimpan ke Database Online');
+        stat(`Terhubung ke Supabase ✓ (${n} bagian)`, 'online');
+        if (manual) toast('Data berhasil disimpan ke Supabase Online');
       } catch (e) {
         console.error(e);
         setUploadProg(0, false);
-        stat('Gagal ke Database Online (' + (e && e.code || e && e.message) + ')', 'err');
-        if (manual) toast('Gagal menyimpan ke Database Online: ' + (e && e.message));
+        stat('Gagal ke Supabase (' + (e && e.message) + ')', 'err');
+        if (manual) toast('Gagal menyimpan ke Supabase: ' + (e && e.message));
       } finally {
         IS_PUSHING = false;
       }
     }
 
     async function pull(manual = false) {
-      if (!FB_READY || !FB_DB) {
-        return stat('Offline — Database Online belum dikonfigurasi', 'err');
+      if (!SB_READY) {
+        return stat('Offline — Supabase API Key belum diisi', 'err');
       }
       try {
-        stat('Sinkronisasi Database Online…', 'local');
-        const m = await FB_DB.collection('store').doc('meta').get();
-        if (m.exists) {
-          const mt = m.data();
+        stat('Sinkronisasi Supabase Online…', 'local');
+        const metas = await sbReq('imd_store?id=eq.meta&select=*');
+        const metaRow = metas && metas[0];
+        if (metaRow && metaRow.data) {
+          const mt = metaRow.data;
           if (((mt.ts || 0) > (DB.ts || 0) || manual) && (mt.ts || 0) > 0) {
-            stat('Mengunduh pembaruan dari Database Online…', 'local');
-            const ps = await Promise.all(Array.from({ length: mt.n }, (_, i) => FB_DB.collection('store').doc('c' + i).get()));
-            const tx = ps.map(x => x.exists ? x.data().t : '').join('');
+            stat('Mengunduh pembaruan dari Supabase…', 'local');
+            const ids = Array.from({ length: mt.n }, (_, i) => 'c' + i);
+            const rows = await sbReq(`imd_store?id=in.(${ids.join(',')})&select=id,data`);
+            const map = {};
+            (rows || []).forEach(r => { map[r.id] = r.data && r.data.t ? r.data.t : ''; });
+            const tx = ids.map(id => map[id] || '').join('');
             if (tx) {
               const o = JSON.parse(mt.z ? await ungz(tx) : tx);
               DB = { ...DB, ...o, ts: mt.ts };
@@ -620,8 +625,8 @@
               CH = {};
               LAST_SYNC = fmtTime(Date.now());
               boot();
-              stat('Terhubung ke Database Online ✓', 'online');
-              if (manual) toast('Data terbaru berhasil dimuat dari Database Online');
+              stat('Terhubung ke Supabase ✓', 'online');
+              if (manual) toast('Data terbaru berhasil dimuat dari Supabase');
               return;
             }
           }
@@ -629,39 +634,38 @@
         }
         LAST_SYNC = fmtTime(Date.now());
         const hasLocalData = Object.keys(DB.sales).length + Object.keys(DB.so).length + Object.keys(DB.visits).length > 0;
-        if (ROLE === 'admin' && hasLocalData && (!m.exists || (DB.ts || 0) > (m.data().ts || 0))) {
+        if (ROLE === 'admin' && hasLocalData && (!metaRow || (DB.ts || 0) > ((metaRow.data && metaRow.data.ts) || 0))) {
           await push(manual);
         } else {
-          stat('Terhubung ke Database Online ✓', 'online');
+          stat('Terhubung ke Supabase ✓', 'online');
           if (manual) toast('Data sudah paling mutakhir');
         }
       } catch (e) {
         console.error(e);
-        stat('Offline / gagal terhubung ke Database Online', 'err');
-        if (manual) toast('Gagal terhubung ke Database Online: ' + (e && e.message));
+        stat('Offline / gagal terhubung ke Supabase', 'err');
+        if (manual) toast('Gagal terhubung ke Supabase: ' + (e && e.message));
       }
     }
 
     function watchRealtime() {
-      if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
-      if (!FB_READY || !FB_DB) return;
-      try {
-        UNSUB_META = FB_DB.collection('store').doc('meta').onSnapshot(snap => {
-          if (!snap.exists || IS_PUSHING) return;
-          const mt = snap.data();
-          if ((mt.ts || 0) > (DB.ts || 0)) {
-            pull(false);
+      if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+      if (!SB_READY) return;
+      // Polling ringan setiap 15 detik mengecek timestamp meta di Supabase REST API
+      POLL_TIMER = setInterval(async () => {
+        if (IS_PUSHING || !SB_READY) return;
+        try {
+          const metas = await sbReq('imd_store?id=eq.meta&select=data');
+          const mt = metas && metas[0] && metas[0].data;
+          if (mt && (mt.ts || 0) > (DB.ts || 0)) {
+            await pull(false);
           } else {
             LAST_SYNC = fmtTime(Date.now());
-            stat('Terhubung ke Database Online ✓', 'online');
+            stat('Terhubung ke Supabase ✓', 'online');
           }
-        }, err => {
-          console.warn('Listener realtime terputus:', err);
-          stat('Offline / koneksi realtime terputus', 'err');
-        });
-      } catch (e) {
-        console.warn('Gagal memulai listener realtime:', e);
-      }
+        } catch (e) {
+          stat('Offline / koneksi Supabase terputus', 'err');
+        }
+      }, 15000);
     }
 
     function toast(t) {
@@ -1445,12 +1449,12 @@
         </div>
         <ul>${DB.log.map(l => `<li>${E(l)}</li>`).join('')}</ul>
         <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
-        <h3>Status Database Online (Firebase Firestore)</h3>
+        <h3>Status Database Online (Supabase REST API)</h3>
         <p class="mu">Status saat ini: <b id="st-io">${E(ST)}${LAST_SYNC ? ' (' + E(LAST_SYNC) + ')' : ''}</b> · ${Object.keys(DB.sales).length} baris penjualan · ${Object.keys(DB.visits).length} laporan harian.</p>
         <div class="pbar" id="up-bar"><i></i></div>
         <div class="bar" style="margin-top:10px">
           <button class="g" data-a="pushNow">Sinkronkan Sekarang</button>
-          <button class="g" data-a="fbCfg">Konfigurasi Database Online</button>
+          <button class="g" data-a="fbCfg">Konfigurasi Supabase API</button>
         </div>
       </div>
       <div class="c" style="margin-top:12px">
@@ -1525,16 +1529,16 @@
 
     async function loadUsers() {
       const loc = getLocalUsers();
-      if (FB_READY && FB_DB) {
+      if (SB_READY) {
         try {
-          const q = await FB_DB.collection('users').get();
+          const rows = await sbReq('imd_users?select=*&order=id.asc');
           const map = {};
-          q.docs.forEach(x => { map[x.id] = { id: x.id, ...x.data() }; });
+          (rows || []).forEach(x => { map[x.id] = x; });
           setLocalUsers(map);
           USERS = Object.values(map).sort((a, b) => a.id.localeCompare(b.id));
         } catch (e) {
           USERS = Object.values(loc).sort((a, b) => a.id.localeCompare(b.id));
-          toast('Gagal memuat pengguna dari Database Online: ' + (e && e.message));
+          toast('Gagal memuat pengguna dari Supabase: ' + (e && e.message));
         }
       } else {
         USERS = Object.values(loc).sort((a, b) => a.id.localeCompare(b.id));
@@ -1617,7 +1621,7 @@
         exp(k, f);
       },
       logout: async () => {
-        if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
+        if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
         try { sessionStorage.removeItem('imd-ok'); } catch (e) {}
         if (ROLE !== 'admin') await wipeLocal();
         location.reload();
@@ -1627,44 +1631,48 @@
         else pull(true);
       },
       fbCfg: () => {
-        const cur = getFirebaseConfig();
-        modal(`<h3>Konfigurasi Database Online (Firebase Firestore)</h3>
-        <p class="mu">Tempelkan konfigurasi proyek Firebase Anda (mis. <b>imd-assemble</b>) agar seluruh data tersinkronisasi terpusat di HP dan komputer.</p>
-        <textarea id="fbc-in" rows="9" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "imd-assemble",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}'>${E(JSON.stringify(cur, null, 2))}</textarea>
+        const cur = getSupabaseConfig();
+        const sqlSetup = `-- Jalankan sekali di SQL Editor Supabase Anda:\ncreate table if not exists imd_store (\n  id text primary key,\n  data jsonb not null,\n  updated_at timestamptz default now()\n);\ncreate table if not exists imd_users (\n  id text primary key,\n  nama text,\n  role text default 'user',\n  status text default 'aktif',\n  tgl text\n);\nalter table imd_store disable row level security;\nalter table imd_users disable row level security;`;
+        modal(`<h3>Konfigurasi Database Online (Supabase REST API)</h3>
+        <p class="mu">Masukkan URL Project dan <b>anon / public API Key</b> dari Supabase Anda agar data tersinkronisasi lintas HP dan komputer.</p>
+        <label>Supabase Project URL</label>
+        <input id="sb-url" value="${E(cur.url)}" placeholder="https://cfztjhanbxdyctclemxy.supabase.co" style="width:100%">
+        <label>Supabase Anon / Public API Key</label>
+        <input id="sb-key" value="${E(cur.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="width:100%">
         <div class="bar" style="margin-top:12px">
           <button data-a="fbSave">Simpan &amp; Hubungkan</button>
-          <button class="r" data-a="fbClear">Hapus Konfigurasi</button>
-        </div>`);
+          <button class="r" data-a="fbClear">Reset Key</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
+        <label>Skrip SQL Setup Tabel (jalankan sekali di SQL Editor Supabase)</label>
+        <textarea rows="11" readonly>${E(sqlSetup)}</textarea>`);
       },
       fbSave: async () => {
         try {
-          let raw = $('#fbc-in').value.trim();
-          raw = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
-          const obj = JSON.parse(raw);
-          if (!obj.apiKey || !obj.projectId) throw new Error('apiKey dan projectId wajib diisi');
-          localStorage.setItem(LS_FB_KEY, JSON.stringify(obj));
-          initFirebase();
+          const url = ($('#sb-url').value || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+          const anonKey = ($('#sb-key').value || '').trim();
+          if (!url || !anonKey) throw new Error('URL dan Anon API Key wajib diisi');
+          localStorage.setItem(LS_SB_KEY, JSON.stringify({ url, anonKey }));
+          initSupabase();
           ACT.cm();
-          toast('Database Online berhasil dikonfigurasi');
+          toast('Supabase API berhasil dikonfigurasi');
           if (ROLE) {
             await pull(true);
             watchRealtime();
             render();
           }
         } catch (e) {
-          toast('Format JSON tidak valid: ' + e.message);
+          toast('Gagal menyimpan: ' + e.message);
         }
       },
       fbClear: () => {
-        if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
-        localStorage.removeItem(LS_FB_KEY);
-        FB_DB = null;
-        FB_READY = false;
-        updateLoginDbBadge();
-        stat('Offline — Database Online belum dikonfigurasi', 'err');
+        if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+        localStorage.removeItem(LS_SB_KEY);
+        initSupabase();
+        stat('Offline — Supabase API Key belum diisi', 'err');
         ACT.cm();
         if (ROLE) render();
-        toast('Konfigurasi Database Online dihapus');
+        toast('API Key Supabase dihapus');
       },
       login: async () => {
         if (Date.now() < LOCK) return toast('Terlalu banyak percobaan, tunggu 30 detik');
@@ -1675,28 +1683,28 @@
 
         let ok = null;
 
-        // 1. Cek ke Database Online Firebase Firestore (sumber kebenaran terpusat)
-        if (FB_READY && FB_DB) {
+        // 1. Cek ke Database Online Supabase REST API (tabel imd_users)
+        if (SB_READY) {
           try {
             const lookupId = normAdmin === 'ADMINPETER' ? 'ADMINPETER' : cleanId;
-            const s = await FB_DB.collection('users').doc(lookupId).get();
-            if (s.exists) {
-              const x = s.data();
+            const rows = await sbReq(`imd_users?id=eq.${encodeURIComponent(lookupId)}&select=*`);
+            const x = rows && rows[0];
+            if (x) {
               if (x.status !== 'aktif') return toast('Akun dinonaktifkan/diblokir. Hubungi admin.');
               ok = { r: x.role || (lookupId === 'ADMINPETER' ? 'admin' : 'user'), id: lookupId };
             }
           } catch (e) {
-            console.warn('Pengecekan login ke Firestore gagal:', e);
+            console.warn('Pengecekan login ke Supabase gagal:', e);
           }
         }
 
-        // 2. Fallback Admin default (jika dokumen ADMINPETER belum dibuat di Firestore)
+        // 2. Fallback Admin default (jika dokumen ADMINPETER belum dibuat di Supabase)
         if (!ok && normAdmin === 'ADMINPETER') {
           ok = { r: 'admin', id: 'ADMINPETER' };
         }
 
         // 3. Fallback cache lokal jika offline
-        if (!ok && (!FB_READY || !FB_DB)) {
+        if (!ok && !SB_READY) {
           const loc = getLocalUsers();
           const x = loc[cleanId];
           if (x && x.status === 'aktif') {
@@ -1738,25 +1746,24 @@
         };
         loc[u] = rec;
         setLocalUsers(loc);
-        if (FB_READY && FB_DB) {
+        if (SB_READY) {
           try {
-            await FB_DB.collection('users').doc(u).set({
-              nama: rec.nama,
-              role: rec.role,
-              status: rec.status,
-              tgl: rec.tgl
+            await sbReq('imd_users?on_conflict=id', {
+              method: 'POST',
+              headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+              body: JSON.stringify([rec])
             });
           } catch (e) {
-            toast('Gagal menyimpan ke Database Online: ' + (e && e.message));
+            toast('Gagal menyimpan ke Supabase: ' + (e && e.message));
             return;
           }
         } else {
-          toast('Peringatan: Database Online belum terhubung, akun hanya tersimpan lokal');
+          toast('Peringatan: Supabase API Key belum diisi, akun hanya tersimpan lokal');
         }
         $('#uid').value = '';
         $('#unm').value = '';
         await loadUsers();
-        toast(ex ? 'Akun ' + u + ' diperbarui di Database Online' : 'Akun ' + u + ' berhasil dibuat');
+        toast(ex ? 'Akun ' + u + ' diperbarui di Supabase' : 'Akun ' + u + ' berhasil dibuat');
       },
       ublk: async v => {
         const loc = getLocalUsers();
@@ -1764,8 +1771,14 @@
         if (!x) return;
         const nextStatus = x.status === 'aktif' ? 'blokir' : 'aktif';
         if (loc[v]) { loc[v].status = nextStatus; setLocalUsers(loc); }
-        if (FB_READY && FB_DB) {
-          try { await FB_DB.collection('users').doc(v).update({ status: nextStatus }); } catch (e) {}
+        if (SB_READY) {
+          try {
+            await sbReq(`imd_users?id=eq.${encodeURIComponent(v)}`, {
+              method: 'PATCH',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify({ status: nextStatus })
+            });
+          } catch (e) {}
         }
         await loadUsers();
         toast(`Status ${v} diubah menjadi ${nextStatus}`);
@@ -1775,8 +1788,13 @@
         const loc = getLocalUsers();
         delete loc[v];
         setLocalUsers(loc);
-        if (FB_READY && FB_DB) {
-          try { await FB_DB.collection('users').doc(v).delete(); } catch (e) {}
+        if (SB_READY) {
+          try {
+            await sbReq(`imd_users?id=eq.${encodeURIComponent(v)}`, {
+              method: 'DELETE',
+              headers: { 'Prefer': 'return=minimal' }
+            });
+          } catch (e) {}
         }
         ACT.cm();
         await loadUsers();
@@ -1915,11 +1933,11 @@
     }
 
     async function verify() {
-      if (FB_READY && FB_DB) {
+      if (SB_READY) {
         try {
-          const s = await FB_DB.collection('users').doc(SID).get();
-          if (s.exists) {
-            const x = s.data();
+          const rows = await sbReq(`imd_users?id=eq.${encodeURIComponent(SID)}&select=*`);
+          const x = rows && rows[0];
+          if (x) {
             if (x.status !== 'aktif') return false;
             if (x.role) ROLE = x.role;
             return true;
