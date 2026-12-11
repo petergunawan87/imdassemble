@@ -235,7 +235,7 @@
       padding: 16px;
     }
     #lg .c {
-      max-width: 370px;
+      max-width: 390px;
       width: 100%;
       text-align: center;
       padding: 28px 24px;
@@ -243,8 +243,11 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
     #lg h2 { font-size: 22px; margin-bottom: 4px; }
-    #lg input { width: 100%; margin: 14px 0 12px; padding: 10px 12px; font-size: 14px; text-align: center; font-weight: 600; letter-spacing: 0.04em; }
-    #lg button { width: 100%; padding: 10px; font-size: 14px; font-weight: 600; }
+    #lg input { width: 100%; margin: 10px 0 0; padding: 11px 12px; font-size: 14px; font-weight: 500; }
+    #lg button.pri-login { width: 100%; margin-top: 14px; padding: 11px; font-size: 14px; font-weight: 600; }
+    .lg-links { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ln); font-size: 12px; }
+    .pbar { width: 100%; height: 8px; background: var(--lt); border-radius: 99px; overflow: hidden; margin-top: 8px; display: none; }
+    .pbar i { display: block; height: 100%; width: 0%; background: var(--pri2); transition: width 0.2s ease; }
 
     #ts {
       position: fixed;
@@ -293,13 +296,18 @@
     </main>
   </div>
 
-  <!-- Layar Login Bersih -->
+  <!-- Layar Login Bersih (ID & Password + Konfigurasi Database Online) -->
+  <!-- Layar Login Bersih (ID Pengguna + Konfigurasi Database Online) -->
   <div id="lg">
     <div class="c">
       <h2>IMD Monitor</h2>
-      <p class="mu">Lotte × Assemble 2026 · Masukkan ID akses Anda</p>
-      <input id="lu" placeholder="ID pengguna" autocomplete="off" spellcheck="false">
-      <button data-a="login">Masuk</button>
+      <p class="mu">Lotte × Assemble 2026 · Database Online Terpusat</p>
+      <input id="lu" placeholder="ID Pengguna" autocomplete="username" spellcheck="false">
+      <button class="pri-login" data-a="login">Masuk</button>
+      <div class="lg-links">
+        <span id="lg-db-stat" class="mu">Memeriksa koneksi…</span>
+        <a data-a="fbCfg" style="cursor:pointer;color:var(--pri2);font-weight:500">Konfigurasi Database Online</a>
+      </div>
     </div>
   </div>
 
@@ -313,9 +321,50 @@
 
   <script>
     // =========================================================================
+    // KONSTANTA & UTILITAS INTI (DIDEFINISIKAN DI AWAL SEBELUM DIPANGGIL)
+    // =========================================================================
+    const MN = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+    const MS = MN.slice(5);
+    const $ = s => document.querySelector(s);
+    const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rp = n => n == null ? '-' : 'Rp' + Math.round(n).toLocaleString('id-ID');
+    const pc = n => n == null ? '-' : (n * 100).toFixed(1) + '%';
+    const nf = n => (+n || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+    const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
+    const num = v => { v = typeof v === 'number' ? v : parseFloat(v); return isFinite(v) ? v : 0; };
+
+    // Kelompok grup per kolom produk (indeks kolom Excel H=7): 0=LOTTE 1=GB5 2=GB6
+    const colGrp = [];
+    [[[[7, 17], [31, 37], [42, 48], [52, 52]], 1], [[[18, 30], [49, 51]], 2], [[[38, 41], [55, 56]], 0]]
+      .forEach(([rs, g]) => rs.forEach(([a, b]) => { for (let c = a; c <= b; c++) colGrp[c - 7] = g; }));
+
+    const GN = ['LOTTE', 'GB5', 'GB6'];
+    const MINORD = [60, 60, 120, 120, 120, 120, 120, 120, 48, 48, 120, 48, 48, 180, 120, 120, 120, 180, 60, 200, 200, 200, 120, 120, 120, 120, 1, 120, 120, 120, 120, 384, 192, 144, 144];
+    const SKU_OFF = [1, 15, 26, 28, 29];
+
+    const DEF_RULES = {
+      sellin: { min: 0.9, full: 1, basis: 'MIN', A: { min: 595000, full: 850000 }, B: { min: 385000, full: 550000 } },
+      sku: { A: [[0.9, 600000], [0.8, 500000], [0.69, 400000]], B: [[0.9, 500000], [0.8, 400000], [0.69, 300000]] },
+      display: { target: 24, amount: 100000 },
+      klasemen: { sellin: [[0.9, 4], [0.7, 3], [0.5, 2]], sku: [[0.7, 4], [0.5, 3], [0.3, 2]], hijau: 7, kuning: 5 },
+      minTarget: { aktif: false, LOTTE: 8000000, GB5: 2000000, GB6: 1000000 }
+    };
+
+    const DEF_PROG = [
+      { id: 1, nama: 'Kompetisi Getgit Rp2.000', mulai: '2026-06-01', selesai: '2026-09-30', jenis: 'BERTINGKAT', keKarton: 6, minQty: 100, target: 100, metrics: [6], tiers: [[100, 150, 200000], [151, 200, 300000], [201, 250, 400000], [251, null, 500000]], prizes: [], scope: [], aktif: true },
+      { id: 2, nama: 'Kompetisi Hexos Cool 1 (semua IMD)', mulai: '2026-09-01', selesai: '2026-10-31', jenis: 'RANKING', keKarton: 24, minQty: 50, target: 100, metrics: [5], tiers: [], prizes: [500000, 350000, 250000, 150000, 100000], scope: [], aktif: true }
+    ];
+
+    let DB = {
+      sales: {}, prod: [], tgtIMD: {}, grade: {}, visits: {}, vl: [], docs: [],
+      rules: JSON.parse(JSON.stringify(DEF_RULES)),
+      progs: [], so: {}, solog: [], v2: true, skuOff: SKU_OFF.slice(), log: []
+    };
+    let F = { b: 'NOVEMBER', rm: '', rcm: '', cab: '', imd: '', grp: '', prd: '' };
+    let PG = 'dash', VER = 0, CH = {}, SO = 0, EP = 0, OUTNM = {}, AV = { from: '', to: '', dim: 'imd' }, DF = { tgl: '', kat: '' }, PF = '', OS = '', IMDI = {};
+
+    // =========================================================================
     // KONFIGURASI FIREBASE FIRESTORE (Proyek: imd-assemble)
-    // Tempelkan objek firebaseConfig dari Firebase Console Anda di bawah ini,
-    // atau gunakan tombol "Konfigurasi Firebase" di menu Import & Export Data.
     // =========================================================================
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "",
@@ -342,12 +391,26 @@
 
     let FB_DB = null;
     let FB_READY = false;
+    let UNSUB_META = null;
+    let IS_PUSHING = false;
+
+    function updateLoginDbBadge() {
+      const el = $('#lg-db-stat');
+      if (!el) return;
+      if (FB_READY && FB_DB) {
+        el.innerHTML = `<span class="sync-dot online"></span>Cloud Online (${E(getFirebaseConfig().projectId)})`;
+      } else {
+        el.innerHTML = `<span class="sync-dot err"></span>Database Online belum diatur`;
+      }
+    }
 
     function initFirebase() {
+      if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
       FB_DB = null;
       FB_READY = false;
       const cfg = getFirebaseConfig();
       if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === 'undefined') {
+        updateLoginDbBadge();
         return false;
       }
       try {
@@ -358,7 +421,9 @@
               firebase.initializeApp(cfg);
               FB_DB = firebase.firestore();
               FB_READY = true;
+              updateLoginDbBadge();
             });
+            return true;
           } else {
             FB_DB = firebase.firestore();
             FB_READY = true;
@@ -368,9 +433,11 @@
           FB_DB = firebase.firestore();
           FB_READY = true;
         }
+        updateLoginDbBadge();
         return FB_READY;
       } catch (e) {
         console.warn('Inisialisasi Firebase gagal:', e);
+        updateLoginDbBadge();
         return false;
       }
     }
@@ -378,55 +445,10 @@
     initFirebase();
 
     // =========================================================================
-    // KONSTANTA & UTILITAS INTI
-    // =========================================================================
-    const MN = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
-    const MS = MN.slice(5); // JUNI - DESEMBER
-    const $ = s => document.querySelector(s);
-    const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const rp = n => n == null ? '-' : 'Rp' + Math.round(n).toLocaleString('id-ID');
-    const pc = n => n == null ? '-' : (n * 100).toFixed(1) + '%';
-    const nf = n => (+n || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 });
-    const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
-    const num = v => { v = typeof v === 'number' ? v : parseFloat(v); return isFinite(v) ? v : 0; };
-
-    // Kelompok grup per kolom produk (indeks kolom Excel H=7): 0=LOTTE, 1=GB5, 2=GB6
-    const colGrp = [];
-    [[[[7, 17], [31, 37], [42, 48], [52, 52]], 1], [[[18, 30], [49, 51]], 2], [[[38, 41], [55, 56]], 0]]
-      .forEach(([rs, g]) => rs.forEach(([a, b]) => { for (let c = a; c <= b; c++) colGrp[c - 7] = g; }));
-
-    const GN = ['LOTTE', 'GB5', 'GB6'];
-    const MINORD = [60, 60, 120, 120, 120, 120, 120, 120, 48, 48, 120, 48, 48, 180, 120, 120, 120, 180, 60, 200, 200, 200, 120, 120, 120, 120, 1, 120, 120, 120, 120, 384, 192, 144, 144];
-    const SKU_OFF = [1, 15, 26, 28, 29];
-
-    const DEF_RULES = {
-      sellin: { min: 0.9, full: 1, basis: 'MIN', A: { min: 595000, full: 850000 }, B: { min: 385000, full: 550000 } },
-      sku: { A: [[0.9, 600000], [0.8, 500000], [0.69, 400000]], B: [[0.9, 500000], [0.8, 400000], [0.69, 300000]] },
-      display: { target: 24, amount: 100000 },
-      klasemen: { sellin: [[0.9, 4], [0.7, 3], [0.5, 2]], sku: [[0.7, 4], [0.5, 3], [0.3, 2]], hijau: 7, kuning: 5 },
-      minTarget: { aktif: false, LOTTE: 8000000, GB5: 2000000, GB6: 1000000 }
-    };
-
-    const DEF_PROG = [
-      { id: 1, nama: 'Kompetisi Getgit Rp2.000', mulai: '2026-06-01', selesai: '2026-09-30', jenis: 'BERTINGKAT', keKarton: 6, minQty: 100, target: 100, metrics: [6], tiers: [[100, 150, 200000], [151, 200, 300000], [201, 250, 400000], [251, null, 500000]], prizes: [], scope: [], aktif: true },
-      { id: 2, nama: 'Kompetisi Hexos Cool 1 (semua IMD)', mulai: '2026-09-01', selesai: '2026-10-31', jenis: 'RANKING', keKarton: 24, minQty: 50, target: 100, metrics: [5], tiers: [], prizes: [500000, 350000, 250000, 150000, 100000], scope: [], aktif: true }
-    ];
-
-    let DB = {
-      sales: {}, prod: [], tgtIMD: {}, grade: {}, visits: {}, vl: [], docs: [],
-      rules: JSON.parse(JSON.stringify(DEF_RULES)), progs: [], so: {}, solog: [],
-      v2: true, skuOff: SKU_OFF.slice(), log: [], ts: 0
-    };
-
-    let F = { b: 'NOVEMBER', rm: '', rcm: '', cab: '', imd: '', grp: '', prd: '' };
-    let PG = 'dash', VER = 0, CH = {}, SO = 0, EP = 0, OUTNM = {};
-    let AV = { from: '', to: '', dim: 'imd' }, DF = { tgl: '', kat: '' }, PF = '', OS = '', IMDI = {};
-
-    // =========================================================================
-    // STORAGE: INDEXEDDB + FIREBASE FIRESTORE (GZIP + MULTI-CHUNK)
+    // STORAGE: INDEXEDDB + FIREBASE FIRESTORE (GZIP + MULTI-CHUNK ~400 KB)
     // =========================================================================
     const MAXMB = 200; // Mendukung file Excel besar hingga 200 MB
-    const CK = 180000;   // Ukuran chunk string base64 aman di bawah batas 1MB Firestore
+    const CK = 400000;   // Ukuran chunk ~400 KB aman di bawah batas 1 MB dokumen Firestore
     let ROLE = '', SID = '', SESS = null, USERS = null;
     let ST = 'Menunggu…', ST_TYPE = 'local', LAST_SYNC = '', SRV = [], PT = null, TRY = 0, LOCK = 0;
 
@@ -434,6 +456,13 @@
       if (!ts) return '';
       const d = new Date(ts);
       return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
+
+    const setUploadProg = (pct, show = true) => {
+      const b = $('#up-bar'), i = $('#up-bar i');
+      if (!b || !i) return;
+      b.style.display = show ? 'block' : 'none';
+      i.style.width = Math.min(100, Math.max(0, pct)) + '%';
     };
 
     const stat = (t, type = ST_TYPE) => {
@@ -509,24 +538,28 @@
       DB.ts = Date.now();
       await idbPut();
       clearTimeout(PT);
-      PT = setTimeout(push, 1800);
+      PT = setTimeout(() => push(false), 900);
     }
 
     async function push(manual = false) {
       if (!FB_READY || !FB_DB) {
-        return stat('Mode Lokal (IndexedDB)', 'local');
+        return stat('Offline — Database Online belum dikonfigurasi', 'err');
       }
       if (ROLE !== 'admin') {
-        return stat('Terhubung ke Cloud (Mode Baca) ✓', 'online');
+        return stat('Terhubung ke Database Online ✓', 'online');
       }
+      if (IS_PUSHING) return;
+      IS_PUSHING = true;
       try {
-        stat('Menyimpan ke Cloud…', 'local');
+        stat('Mengunggah ke Database Online…', 'local');
+        setUploadProg(10, true);
         const metaSnap = await FB_DB.collection('store').doc('meta').get();
         if (!manual && metaSnap.exists) {
           const remoteTs = metaSnap.data().ts || 0;
           if (remoteTs > (DB.ts || 0)) {
-            stat('Versi Cloud lebih baru, menarik data…', 'local');
-            return await pull();
+            IS_PUSHING = false;
+            setUploadProg(0, false);
+            return await pull(false);
           }
         }
         const s = JSON.stringify(DB);
@@ -534,53 +567,62 @@
         const t = z ? await gz(s) : s;
         const n = Math.max(1, Math.ceil(t.length / CK));
         const hh = [];
+        const chunksToWrite = [];
         for (let i = 0; i < n; i++) {
           const c = t.slice(i * CK, (i + 1) * CK);
           const k = c.length + ':' + hsh(c);
           hh.push(k);
-          if (SRV[i] !== k || manual) {
-            await FB_DB.collection('store').doc('c' + i).set({ t: c });
-          }
+          if (SRV[i] !== k || manual) chunksToWrite.push({ i, c });
         }
-        await FB_DB.collection('store').doc('meta').set({ n, ts: DB.ts, z, h: hh });
+        // Upload batch paralel (maks 5 chunk per gelombang agar cepat & stabil)
+        const BATCH = 5;
+        for (let b = 0; b < chunksToWrite.length; b += BATCH) {
+          const slice = chunksToWrite.slice(b, b + BATCH);
+          await Promise.all(slice.map(item => FB_DB.collection('store').doc('c' + item.i).set({ t: item.c })));
+          setUploadProg(15 + Math.round(((b + slice.length) / Math.max(1, chunksToWrite.length)) * 75), true);
+        }
+        await FB_DB.collection('store').doc('meta').set({ n, ts: DB.ts, z, h: hh, by: SID });
         SRV = hh;
         LAST_SYNC = fmtTime(Date.now());
-        stat(`Terhubung ke Cloud (Online) ✓ (${n} bagian)`, 'online');
-        if (manual) toast('Sinkronisasi ke Cloud berhasil');
+        setUploadProg(100, true);
+        setTimeout(() => setUploadProg(0, false), 800);
+        stat(`Terhubung ke Database Online ✓ (${n} bagian)`, 'online');
+        if (manual) toast('Data berhasil disimpan ke Database Online');
       } catch (e) {
         console.error(e);
-        stat('Gagal ke Cloud (' + (e && e.code || e && e.message) + '); tersimpan lokal', 'err');
-        if (manual) toast('Gagal menyimpan ke Cloud: ' + (e && e.message));
+        setUploadProg(0, false);
+        stat('Gagal ke Database Online (' + (e && e.code || e && e.message) + ')', 'err');
+        if (manual) toast('Gagal menyimpan ke Database Online: ' + (e && e.message));
+      } finally {
+        IS_PUSHING = false;
       }
     }
 
     async function pull(manual = false) {
       if (!FB_READY || !FB_DB) {
-        return stat('Mode Lokal (IndexedDB)', 'local');
+        return stat('Offline — Database Online belum dikonfigurasi', 'err');
       }
       try {
-        stat('Memeriksa pembaruan Cloud…', 'local');
+        stat('Sinkronisasi Database Online…', 'local');
         const m = await FB_DB.collection('store').doc('meta').get();
         if (m.exists) {
           const mt = m.data();
-          if ((mt.ts || 0) > (DB.ts || 0) || manual) {
-            if ((mt.ts || 0) > 0) {
-              stat('Memuat data dari Cloud…', 'local');
-              const ps = await Promise.all(Array.from({ length: mt.n }, (_, i) => FB_DB.collection('store').doc('c' + i).get()));
-              const tx = ps.map(x => x.exists ? x.data().t : '').join('');
-              if (tx) {
-                const o = JSON.parse(mt.z ? await ungz(tx) : tx);
-                DB = { ...DB, ...o, ts: mt.ts };
-                SRV = mt.h || [];
-                await idbPut();
-                VER++;
-                CH = {};
-                LAST_SYNC = fmtTime(Date.now());
-                boot();
-                stat('Terhubung ke Cloud (Online) ✓', 'online');
-                if (manual) toast('Data berhasil disinkronkan dari Cloud');
-                return;
-              }
+          if (((mt.ts || 0) > (DB.ts || 0) || manual) && (mt.ts || 0) > 0) {
+            stat('Mengunduh pembaruan dari Database Online…', 'local');
+            const ps = await Promise.all(Array.from({ length: mt.n }, (_, i) => FB_DB.collection('store').doc('c' + i).get()));
+            const tx = ps.map(x => x.exists ? x.data().t : '').join('');
+            if (tx) {
+              const o = JSON.parse(mt.z ? await ungz(tx) : tx);
+              DB = { ...DB, ...o, ts: mt.ts };
+              SRV = mt.h || [];
+              await idbPut();
+              VER++;
+              CH = {};
+              LAST_SYNC = fmtTime(Date.now());
+              boot();
+              stat('Terhubung ke Database Online ✓', 'online');
+              if (manual) toast('Data terbaru berhasil dimuat dari Database Online');
+              return;
             }
           }
           SRV = mt.h || [];
@@ -590,13 +632,35 @@
         if (ROLE === 'admin' && hasLocalData && (!m.exists || (DB.ts || 0) > (m.data().ts || 0))) {
           await push(manual);
         } else {
-          stat('Terhubung ke Cloud (Online) ✓', 'online');
+          stat('Terhubung ke Database Online ✓', 'online');
           if (manual) toast('Data sudah paling mutakhir');
         }
       } catch (e) {
         console.error(e);
-        stat('Offline / gagal konek Cloud; memakai data lokal', 'err');
-        if (manual) toast('Gagal terhubung ke Cloud: ' + (e && e.message));
+        stat('Offline / gagal terhubung ke Database Online', 'err');
+        if (manual) toast('Gagal terhubung ke Database Online: ' + (e && e.message));
+      }
+    }
+
+    function watchRealtime() {
+      if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
+      if (!FB_READY || !FB_DB) return;
+      try {
+        UNSUB_META = FB_DB.collection('store').doc('meta').onSnapshot(snap => {
+          if (!snap.exists || IS_PUSHING) return;
+          const mt = snap.data();
+          if ((mt.ts || 0) > (DB.ts || 0)) {
+            pull(false);
+          } else {
+            LAST_SYNC = fmtTime(Date.now());
+            stat('Terhubung ke Database Online ✓', 'online');
+          }
+        }, err => {
+          console.warn('Listener realtime terputus:', err);
+          stat('Offline / koneksi realtime terputus', 'err');
+        });
+      } catch (e) {
+        console.warn('Gagal memulai listener realtime:', e);
       }
     }
 
@@ -1381,11 +1445,12 @@
         </div>
         <ul>${DB.log.map(l => `<li>${E(l)}</li>`).join('')}</ul>
         <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
-        <h3>Status Penyimpanan &amp; Cloud Sync (Firebase Firestore)</h3>
+        <h3>Status Database Online (Firebase Firestore)</h3>
         <p class="mu">Status saat ini: <b id="st-io">${E(ST)}${LAST_SYNC ? ' (' + E(LAST_SYNC) + ')' : ''}</b> · ${Object.keys(DB.sales).length} baris penjualan · ${Object.keys(DB.visits).length} laporan harian.</p>
-        <div class="bar">
-          <button class="g" data-a="pushNow">Sinkronkan sekarang</button>
-          <button class="g" data-a="fbCfg">Konfigurasi Firebase Config</button>
+        <div class="pbar" id="up-bar"><i></i></div>
+        <div class="bar" style="margin-top:10px">
+          <button class="g" data-a="pushNow">Sinkronkan Sekarang</button>
+          <button class="g" data-a="fbCfg">Konfigurasi Database Online</button>
         </div>
       </div>
       <div class="c" style="margin-top:12px">
@@ -1463,13 +1528,13 @@
       if (FB_READY && FB_DB) {
         try {
           const q = await FB_DB.collection('users').get();
-          const map = { ...loc };
+          const map = {};
           q.docs.forEach(x => { map[x.id] = { id: x.id, ...x.data() }; });
           setLocalUsers(map);
           USERS = Object.values(map).sort((a, b) => a.id.localeCompare(b.id));
         } catch (e) {
           USERS = Object.values(loc).sort((a, b) => a.id.localeCompare(b.id));
-          toast('Memuat daftar lokal (Cloud error: ' + (e && e.message) + ')');
+          toast('Gagal memuat pengguna dari Database Online: ' + (e && e.message));
         }
       } else {
         USERS = Object.values(loc).sort((a, b) => a.id.localeCompare(b.id));
@@ -1478,25 +1543,30 @@
     }
 
     function pAcc() {
-      return `<h2>Manajemen Akses</h2>
-      <p class="mu">Daftarkan ID pengguna tim Anda. Pengguna terdaftar dapat masuk menggunakan ID mereka dan melihat seluruh dashboard (tanpa akses Import, Master Data, Setting Skema, dan Manajemen Akses).</p>
+      return `<h2>Manajemen Akses Terpusat</h2>
+      <p class="mu">Kelola ID dan Peran pengguna di Database Online. Perubahan langsung berlaku untuk login dari HP maupun komputer menggunakan ID Pengguna.</p>
       <div class="c">
-        <h3>Tambah / Perbarui Pengguna</h3>
+        <h3>Tambah / Perbarui Akun Pengguna</h3>
         <div class="bar">
           <input id="uid" placeholder="ID Pengguna">
           <input id="unm" placeholder="Nama Lengkap / Wilayah">
-          <button data-a="usave">Simpan Akses</button>
+          <select id="url">
+            <option value="user">User (Lihat Dashboard &amp; Upload Sell Out/Foto)</option>
+            <option value="admin">Admin (Akses Penuh)</option>
+          </select>
+          <button data-a="usave">Simpan Akun</button>
         </div>
       </div>
       <div class="c" style="margin-top:12px">
         ${USERS ? tbl([
           ['ID Pengguna', x => '<b>' + E(x.id) + '</b>'],
-          ['Nama / Keterangan', x => E(x.nama || '-')],
+          ['Nama / Wilayah', x => E(x.nama || '-')],
+          ['Peran', x => E((x.role || 'user').toUpperCase())],
           ['Dibuat', x => E(x.tgl || '-')],
           ['Status', x => `<span class="bd ${x.status === 'aktif' ? 'ok' : 'bad'}">${E(x.status)}</span>`],
           ['Aksi', x => `<button class="g" data-a="ublk" data-v="${E(x.id)}">${x.status === 'aktif' ? 'Blokir' : 'Aktifkan'}</button> <button class="r" data-a="udel" data-v="${E(x.id)}">Hapus</button>`]
-        ], USERS) : 'Memuat daftar pengguna…'}
-        ${USERS && !USERS.length ? '<p class="mu">Belum ada pengguna non-admin yang didaftarkan.</p>' : ''}
+        ], USERS) : 'Memuat daftar pengguna dari Database Online…'}
+        ${USERS && !USERS.length ? '<p class="mu">Belum ada pengguna tambahan. Gunakan form di atas untuk mendaftarkan tim.</p>' : ''}
       </div>`;
     }
 
@@ -1547,6 +1617,7 @@
         exp(k, f);
       },
       logout: async () => {
+        if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
         try { sessionStorage.removeItem('imd-ok'); } catch (e) {}
         if (ROLE !== 'admin') await wipeLocal();
         location.reload();
@@ -1557,72 +1628,79 @@
       },
       fbCfg: () => {
         const cur = getFirebaseConfig();
-        modal(`<h3>Konfigurasi Firebase Firestore</h3>
-        <p class="mu">Tempelkan objek JSON <code>firebaseConfig</code> dari proyek Firebase Anda (mis. <b>imd-assemble</b>) untuk mengaktifkan sinkronisasi Cloud real-time lintas perangkat.</p>
+        modal(`<h3>Konfigurasi Database Online (Firebase Firestore)</h3>
+        <p class="mu">Tempelkan konfigurasi proyek Firebase Anda (mis. <b>imd-assemble</b>) agar seluruh data tersinkronisasi terpusat di HP dan komputer.</p>
         <textarea id="fbc-in" rows="9" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "imd-assemble",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}'>${E(JSON.stringify(cur, null, 2))}</textarea>
         <div class="bar" style="margin-top:12px">
           <button data-a="fbSave">Simpan &amp; Hubungkan</button>
-          <button class="r" data-a="fbClear">Reset ke Lokal</button>
+          <button class="r" data-a="fbClear">Hapus Konfigurasi</button>
         </div>`);
       },
       fbSave: async () => {
         try {
           let raw = $('#fbc-in').value.trim();
-          // Bersihkan jika user menempelkan "const firebaseConfig = {...};"
           raw = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
           const obj = JSON.parse(raw);
-          if (!obj.apiKey || !obj.projectId) throw new Error('apiKey dan projectId wajib ada');
+          if (!obj.apiKey || !obj.projectId) throw new Error('apiKey dan projectId wajib diisi');
           localStorage.setItem(LS_FB_KEY, JSON.stringify(obj));
           initFirebase();
           ACT.cm();
-          toast('Konfigurasi Firebase disimpan');
-          await pull(true);
-          render();
+          toast('Database Online berhasil dikonfigurasi');
+          if (ROLE) {
+            await pull(true);
+            watchRealtime();
+            render();
+          }
         } catch (e) {
           toast('Format JSON tidak valid: ' + e.message);
         }
       },
       fbClear: () => {
+        if (UNSUB_META) { try { UNSUB_META(); } catch (e) {} UNSUB_META = null; }
         localStorage.removeItem(LS_FB_KEY);
         FB_DB = null;
         FB_READY = false;
-        stat('Mode Lokal (IndexedDB)', 'local');
+        updateLoginDbBadge();
+        stat('Offline — Database Online belum dikonfigurasi', 'err');
         ACT.cm();
-        render();
-        toast('Beralih ke Mode Lokal (IndexedDB)');
+        if (ROLE) render();
+        toast('Konfigurasi Database Online dihapus');
       },
       login: async () => {
         if (Date.now() < LOCK) return toast('Terlalu banyak percobaan, tunggu 30 detik');
         const raw = $('#lu').value.trim().toUpperCase();
         const normAdmin = raw.replace(/[\s-]+/g, '');
         const cleanId = raw.replace(/[^A-Z0-9_-]/g, '');
-        if (!cleanId) return toast('Masukkan ID pengguna');
+        if (!cleanId) return toast('Masukkan ID Pengguna');
 
         let ok = null;
-        if (normAdmin === 'ADMINPETER') {
-          ok = { r: 'admin', id: 'ADMIN PETER' };
-        } else {
-          // Cek di Firebase Firestore terlebih dahulu jika terhubung
-          if (FB_READY && FB_DB) {
-            try {
-              const s = await FB_DB.collection('users').doc(cleanId).get();
-              if (s.exists) {
-                const x = s.data();
-                if (x.status !== 'aktif') return toast('Akun diblokir. Hubungi admin.');
-                ok = { r: 'user', id: cleanId };
-              }
-            } catch (e) {
-              console.warn('Cek user cloud gagal, mengecek lokal:', e);
+
+        // 1. Cek ke Database Online Firebase Firestore (sumber kebenaran terpusat)
+        if (FB_READY && FB_DB) {
+          try {
+            const lookupId = normAdmin === 'ADMINPETER' ? 'ADMINPETER' : cleanId;
+            const s = await FB_DB.collection('users').doc(lookupId).get();
+            if (s.exists) {
+              const x = s.data();
+              if (x.status !== 'aktif') return toast('Akun dinonaktifkan/diblokir. Hubungi admin.');
+              ok = { r: x.role || (lookupId === 'ADMINPETER' ? 'admin' : 'user'), id: lookupId };
             }
+          } catch (e) {
+            console.warn('Pengecekan login ke Firestore gagal:', e);
           }
-          // Cek di penyimpanan lokal jika belum ditemukan / offline
-          if (!ok) {
-            const loc = getLocalUsers();
-            const x = loc[cleanId];
-            if (x) {
-              if (x.status !== 'aktif') return toast('Akun diblokir. Hubungi admin.');
-              ok = { r: 'user', id: cleanId };
-            }
+        }
+
+        // 2. Fallback Admin default (jika dokumen ADMINPETER belum dibuat di Firestore)
+        if (!ok && normAdmin === 'ADMINPETER') {
+          ok = { r: 'admin', id: 'ADMINPETER' };
+        }
+
+        // 3. Fallback cache lokal jika offline
+        if (!ok && (!FB_READY || !FB_DB)) {
+          const loc = getLocalUsers();
+          const x = loc[cleanId];
+          if (x && x.status === 'aktif') {
+            ok = { r: x.role || 'user', id: cleanId };
           }
         }
 
@@ -1637,22 +1715,24 @@
         } else {
           TRY++;
           if (TRY >= 5) { LOCK = Date.now() + 30000; TRY = 0; }
-          toast('ID tidak terdaftar');
+          toast('ID Pengguna tidak terdaftar');
           $('#lu').value = '';
         }
       },
       usave: async () => {
         const u = $('#uid').value.trim().toUpperCase().replace(/\s+/g, '');
-        const norm = u.replace(/-/g, '');
-        if (!/^[A-Z0-9_-]{3,30}$/.test(u) || norm === 'ADMIN' || norm === 'ADMINPETER') {
-          return toast('ID 3–30 karakter (A-Z, 0-9, _ -), bukan ID Admin');
+        if (!/^[A-Z0-9_-]{3,30}$/.test(u) || u === 'ADMIN') {
+          return toast('ID 3–30 karakter (huruf, angka, _ atau -)');
         }
         const n = $('#unm').value.trim();
+        const role = $('#url').value || 'user';
         const loc = getLocalUsers();
         const ex = (USERS || []).find(x => x.id === u) || loc[u];
+
         const rec = {
           id: u,
           nama: n || (ex && ex.nama) || '',
+          role: u === 'ADMINPETER' ? 'admin' : role,
           status: ex ? ex.status : 'aktif',
           tgl: (ex && ex.tgl) || new Date().toISOString().slice(0, 10)
         };
@@ -1660,13 +1740,23 @@
         setLocalUsers(loc);
         if (FB_READY && FB_DB) {
           try {
-            await FB_DB.collection('users').doc(u).set({ nama: rec.nama, status: rec.status, tgl: rec.tgl });
+            await FB_DB.collection('users').doc(u).set({
+              nama: rec.nama,
+              role: rec.role,
+              status: rec.status,
+              tgl: rec.tgl
+            });
           } catch (e) {
-            toast('Tersimpan lokal (Cloud gagal: ' + (e && e.message) + ')');
+            toast('Gagal menyimpan ke Database Online: ' + (e && e.message));
+            return;
           }
+        } else {
+          toast('Peringatan: Database Online belum terhubung, akun hanya tersimpan lokal');
         }
+        $('#uid').value = '';
+        $('#unm').value = '';
         await loadUsers();
-        toast(ex ? 'Data pengguna diperbarui' : 'ID ditambahkan: ' + u);
+        toast(ex ? 'Akun ' + u + ' diperbarui di Database Online' : 'Akun ' + u + ' berhasil dibuat');
       },
       ublk: async v => {
         const loc = getLocalUsers();
@@ -1825,13 +1915,18 @@
     }
 
     async function verify() {
-      if (ROLE === 'admin') return true;
       if (FB_READY && FB_DB) {
         try {
           const s = await FB_DB.collection('users').doc(SID).get();
-          if (s.exists) return s.data().status === 'aktif';
+          if (s.exists) {
+            const x = s.data();
+            if (x.status !== 'aktif') return false;
+            if (x.role) ROLE = x.role;
+            return true;
+          }
         } catch (e) {}
       }
+      if (ROLE === 'admin' && SID === 'ADMINPETER') return true;
       const loc = getLocalUsers();
       return !!(loc[SID] && loc[SID].status === 'aktif');
     }
@@ -1869,13 +1964,13 @@
 
     async function start() {
       if (!(await verify())) {
-        toast('Akses ditolak atau dicabut');
+        toast('Akses ditolak atau akun dinonaktifkan');
         await wipeLocal();
         try { sessionStorage.removeItem('imd-ok'); } catch (e) {}
         return setTimeout(() => location.reload(), 1200);
       }
       nav();
-      $('#pg').innerHTML = '<div class="c">Memuat data…</div>';
+      $('#pg').innerHTML = '<div class="c">Memuat data dari Database Online…</div>';
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       const d = await ld();
       if (d && d.sales) {
@@ -1889,15 +1984,17 @@
         }
       }
       boot();
-      pull();
+      await pull(false);
+      watchRealtime();
     }
 
     // Cek sesi aktif saat halaman dibuka
     (async () => {
+      updateLoginDbBadge();
       let s = null;
       try {
         const r = sessionStorage.getItem('imd-ok');
-        s = r === '1' ? { r: 'admin', id: 'ADMIN PETER' } : JSON.parse(r);
+        s = r === '1' ? { r: 'admin', id: 'ADMINPETER' } : JSON.parse(r);
       } catch (e) {}
       if (s && s.r) {
         SESS = s;
